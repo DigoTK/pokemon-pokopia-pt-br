@@ -77,6 +77,13 @@ def validate(catalog):
         for key in ("4879:558:0", "4879:573:0"):
             assert unit in display(catalog[key], plural)
         assert duration in display(catalog["4879:175:0"], plural)
+    for key, text in catalog.items():
+        if re.search(r"(<slide>(?:<br>)? *){2,}", text):
+            raise ValueError(f"Avanços de texto consecutivos em {key}")
+    for feminine, forms in [(False, ("ficou pronto", "ficaram prontos")),
+                            (True, ("ficou pronta", "ficaram prontas"))]:
+        for plural, phrase in enumerate(forms):
+            assert phrase in display(catalog["2089:585:0"], bool(plural), feminine=feminine)
     walk = display(catalog["5455:32:0"])
     assert walk == "Incline ◆ para andar. Para correr, aperte ◆ ou mantenha ◆ pressionado."
     assert "desmaiar" in display(catalog["5455:94:0"])

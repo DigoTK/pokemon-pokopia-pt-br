@@ -68,6 +68,14 @@ Em relação à beta 7, mudaram 229 campos distintos. A contagem inclui ajustes 
 - Reescrita dos registros da Equipe R e do desenvolvimento do Poké Life. A passagem sobre os prêmios do aplicativo volta a fazer sentido na transição entre as páginas.
 - O guia do GitHub agora exibe um único link para o histórico das versões.
 
+## Revisão da beta 9
+
+Em relação à beta 8, mudaram 75 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.
+
+- Revisão das falas de conclusão de obras, com concordância no singular e no plural, e das reações ao receber móveis e presentes.
+- Correção de 33 campos com comandos consecutivos de avanço sem texto entre eles. Um novo teste verifica o catálogo inteiro nos dois modos.
+- Padronização de “Olha pra lá” nos convites, nas opções e nas instruções da brincadeira. Revisão de diálogos sobre procura de Pokémon e entrega de itens.
+
 ## Integridade e limites
 
 - A reconstrução verificou os ponteiros e a descompactação dos bancos alterados. O teste de integração releu as 40.630 mudanças e comparou cada uma com o catálogo.

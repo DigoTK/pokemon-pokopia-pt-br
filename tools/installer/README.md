@@ -30,4 +30,4 @@ Acrescente `--golpes` depois do caminho do Recompia para ativar os nomes localiz
 
 ## Pacote para distribuição
 
-Execute `python tools/installer/package_release.py "D:\saida\Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.8.exe"`. O script inclui apenas o instalador, o leia-me e a lista de golpes gerada a partir da documentação. Ele confere o glossário e verifica a integridade do ZIP antes da publicação.
+Execute `python tools/installer/package_release.py "D:\saida\Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.9.exe"`. O script inclui apenas o instalador, o leia-me e a lista de golpes gerada a partir da documentação. Ele confere o glossário e verifica a integridade do ZIP antes da publicação.

@@ -2,6 +2,14 @@
 
 Este fork parte da [tradução e do instalador 2.6.1 de LucianoNeo](https://github.com/LucianoNeo/pokemon-pokopia-pt-br/releases/tag/v2.6.1). Pedro Freitas contribuiu para o catálogo original. DigoTK é colaborador do fork. A adaptação utiliza IA e está em fase de testes. O pacote exige uma cópia própria do jogo 3.0.0.
 
+## [3.0.0-beta.9](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/tag/v3.0.0-beta.9)
+
+Em relação à beta 8, mudaram 75 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.
+
+- Revisão das falas de conclusão de obras, com concordância no singular e no plural, e das reações ao receber móveis e presentes.
+- Correção de 33 campos com comandos consecutivos de avanço sem texto entre eles. Um novo teste verifica o catálogo inteiro nos dois modos.
+- Padronização de “Olha pra lá” nos convites, nas opções e nas instruções da brincadeira. Revisão de diálogos sobre procura de Pokémon e entrega de itens.
+
 ## [3.0.0-beta.8](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/tag/v3.0.0-beta.8)
 
 Em relação à beta 7, mudaram 229 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.
