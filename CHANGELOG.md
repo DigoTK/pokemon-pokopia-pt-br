@@ -2,6 +2,14 @@
 
 Este fork parte da [tradução e do instalador 2.6.1 de LucianoNeo](https://github.com/LucianoNeo/pokemon-pokopia-pt-br/releases/tag/v2.6.1). Pedro Freitas contribuiu para o catálogo original. DigoTK é colaborador do fork. A adaptação utiliza IA e está em fase de testes. O pacote exige uma cópia própria do jogo 3.0.0.
 
+## [3.0.0-beta.6](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/tag/v3.0.0-beta.6)
+
+Em relação à beta 5, mudaram 130 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.
+
+- Reescrita de 117 entradas de apresentação dos Pokémon. Falas recuperaram trechos que tinham sumido, entre eles o agradecimento de quem encontrou uma casa nova e a oferta de proteção a quem acabou de chegar.
+- Correções de interjeições em inglês, concordância nas recompensas das brincadeiras e quatro falas que continham insultos indevidos.
+- Future Sight passa a respeitar a opção de golpes. O glossário chega a 38 nomes e 220 campos, com a referência de Pokémon UNITE para Visão do Futuro.
+
 ## [3.0.0-beta.5](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/tag/v3.0.0-beta.5)
 
 Em relação à beta 4, mudaram 278 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.

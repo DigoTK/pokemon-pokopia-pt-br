@@ -1,6 +1,6 @@
 # Nomes de golpes e ações em português brasileiro
 
-A opção **Traduzir também os nomes dos golpes** muda 219 campos do catálogo. Desmarcada, mantém a preferência por nomes em inglês. A lista inclui ações de exploração e referências em falas, itens e tutoriais.
+A opção **Traduzir também os nomes dos golpes** muda 220 campos do catálogo. Desmarcada, mantém a preferência por nomes em inglês. A lista inclui ações de exploração e referências em falas, itens e tutoriais.
 
 As referências são de outras mídias da franquia. Este glossário é uma escolha da comunidade para Pokopia. A tabela identifica os casos em que a conferência se baseou em transcrições ou fontes secundárias.
 
@@ -16,6 +16,7 @@ As referências são de outras mídias da franquia. Este glossário é uma escol
 | Dive | Mergulho | [UNITE · Cramorant](https://unite.pokemon.com/pt-br/news/pokemon-unite-patch-08-04-2022/) |
 | Draco Meteor | Meteoro do Dragão | [Pokémon GO](https://pokemongo.com/pt-BR/news/kanto-celebration-event-2021) |
 | Fire Spin | Chama Furacão | [Pokémon GO](https://pokemongo.com/pt-BR/news/go-battle-league-timeless-travels) |
+| Future Sight | Visão do Futuro | [Pokémon UNITE · Mewtwo](https://unite.pokemon.com/pt-br/news/celebrate-pokemon-unites-2nd-anniversary-with-mega-mewtwo-x/) |
 | Glide | Planeio | [Illumise](https://www.pokemon.com/br/pokemon-estampas-ilustradas/cartas-de-pokemon/series/sv06/10) |
 | Headbutt | Cabeçada | [Cabeçada no Estampas Ilustradas](https://www.pokemon.com/br/pokemon-estampas-ilustradas/cartas-de-pokemon/series/svp/107) |
 | Hydro Pump | Jato d'Água | [Poliwag](https://www.pokemon.com/br/pokemon-estampas-ilustradas/cartas-de-pokemon/series/sm1/30) |
@@ -50,4 +51,4 @@ As referências são de outras mídias da franquia. Este glossário é uma escol
 - Em Rototiller, a [carta brasileira de Drilbur transcrita](https://supertcg.com.br/cartas-expansao-eclipse-cosmico/drilbur_114-236/) mantém o inglês. **Arar a Terra** descreve o preparo do solo para o plantio. É uma adaptação do fork.
 - **Camuflagem** e **Estocagem** foram cotejadas com fontes secundárias sobre a localização brasileira. Estocagem é o nome do golpe. O comando comum de guardar um item continua a usar um verbo.
 - O movimento Dive vira **Mergulho**, mas Dive Ball e o título da música continuam como no catálogo base. O nome da banda Overdrive também foi preservado.
-- Para a revisão, edite [os 219 campos opcionais](../3.0.0/golpes.json) e mantenha o [glossário](../3.0.0/glossario-golpes.json) em sincronia. O instalador não substitui palavras durante o jogo.
+- Para a revisão, edite [os 220 campos opcionais](../3.0.0/golpes.json) e mantenha o [glossário](../3.0.0/glossario-golpes.json) em sincronia. O instalador não substitui palavras durante o jogo.

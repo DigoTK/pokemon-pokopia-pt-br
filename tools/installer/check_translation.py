@@ -12,7 +12,7 @@ DYNAMIC = re.compile(
     r"ref\w+|dgt\d+|\$(?:\w*name\w*|\w*full\w*|tonepk|pkcry|etpkcry\w*))$"
 )
 RESIDUE = re.compile(
-    r"\b(?:ohmygosh|welp|heyyy|gussied|knickknacks|pontoduh|trendset|"
+    r"\b(?:babaca|e+p|e+k|whoa|ohmygosh|welp|heyyy|gussied|knickknacks|pontoduh|trendset|"
     r"deets|goober|gonna|wanna|sickening|besties|aquieu|yoo+|yo|huh|dolloped-up)\b"
     r"|sob o tempo|uma grande muitos|por real\?|para ao vivo|encontrá-los em TODOS",
     re.I,
@@ -69,5 +69,8 @@ if __name__ == "__main__":
                    for name in ("pt-BR.json", "golpes.json")]
     assert "Rain Dance" in base["5455:96:0"]
     assert "Dança da Chuva" in moves["5455:96:0"]
+    assert "Future Sight" in base["3457:139:0"]
+    assert "Visão do Futuro" in moves["3457:139:0"]
+    assert "esconder atrás de mim" in base["3457:214:0"].replace("<br>", " ")
     validate(base)
     validate(base | moves)

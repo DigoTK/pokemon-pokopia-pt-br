@@ -11,7 +11,7 @@ A comparação usou o par ativo `LD_C0_R.BIN` e `LI_C0_R.IDX` do Recompia 3.0.0 
 | Medidas adicionais com valores métricos do jogo | 14 |
 | **Campos verificados por comparação dos arquivos gerados** | **40.630** |
 
-A contagem acima descreve o catálogo padrão. A [opção de golpes em português](golpes-3.0.0.md) altera 219 campos. Desses, 181 já pertenciam à tradução padrão e 38 foram acrescentados. Essa variante totaliza 40.668 campos em 287 bancos.
+A contagem acima descreve o catálogo padrão. A [opção de golpes em português](golpes-3.0.0.md) altera 220 campos. Desses, 182 já pertenciam à tradução padrão e 38 foram acrescentados. Essa variante totaliza 40.668 campos em 287 bancos.
 
 As alterações padrão estão distribuídas em 286 bancos e incluem variantes, repetições e 794 campos de medidas ao todo. O número de alterações não representa frases inéditas nem uma porcentagem de cobertura.
 
@@ -41,6 +41,14 @@ Em relação à beta 4, mudaram 278 campos distintos. A contagem inclui ajustes 
 - Correções de objetivos de missões, incluindo onde instalar equipamentos à beira da água, como construir andares e o que fazer após preparar uma salada.
 - Revisão das enquetes do multijogador, de descrições de objetos e de falas com problemas de concordância.
 - A dica da festa da chuva agora respeita a escolha entre Rain Dance e Dança da Chuva. A opção de golpes abrange 219 campos.
+
+## Revisão da beta 6
+
+Em relação à beta 5, mudaram 130 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.
+
+- Reescrita de 117 entradas de apresentação dos Pokémon. Falas recuperaram trechos que tinham sumido, entre eles o agradecimento de quem encontrou uma casa nova e a oferta de proteção a quem acabou de chegar.
+- Correções de interjeições em inglês, concordância nas recompensas das brincadeiras e quatro falas que continham insultos indevidos.
+- Future Sight passa a respeitar a opção de golpes. O glossário chega a 38 nomes e 220 campos, com a referência de Pokémon UNITE para Visão do Futuro.
 
 ## Integridade e limites
 
