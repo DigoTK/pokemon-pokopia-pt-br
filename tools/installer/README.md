@@ -23,3 +23,5 @@ python tools/installer/test_300.py "D:\Recompia\nup_dump\base\romfs" "D:\Recompi
 O segundo argumento é opcional. O teste de NUP requer espaço temporário para uma cópia integral do contêiner. Os testes verificam rejeição de versão antiga, backup, reversão após falha simulada, instalação em pasta, saída LayeredFS, leituras do catálogo e integridade da cópia NUP. Não abrem o jogo nem o emulador.
 
 O modo de linha de comando `--recompia-mod` recebe a pasta que contém `Recompia.exe`. Ele grava o mod localmente em `mods/pokopia_ptbr` sem abrir a interface. Uma pasta de destino conflitante interrompe a instalação. O teste de integração verifica esse modo, a reinstalação e a preservação dos originais.
+
+Acrescente `--golpes` depois do caminho do Recompia para ativar os nomes localizados. A compilação incorpora os dois catálogos. O teste troca de variante e confere os campos contra os JSONs.

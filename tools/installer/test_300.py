@@ -14,8 +14,10 @@ import pokopia_installer as mod
 from build_patch import ROOT, BIN, IDX, decode_bank
 
 
-def check_text(source, result):
+def check_text(source, result, moves=False):
     edits = json.loads((ROOT / "3.0.0/pt-BR.json").read_text(encoding="utf-8"))
+    if moves:
+        edits.update(json.loads((ROOT / "3.0.0/golpes.json").read_text(encoding="utf-8")))
     binary = (result / BIN).read_bytes()
     index = (result / IDX).read_bytes()
     original = (source / IDX).read_bytes()
@@ -79,6 +81,14 @@ def check(source, nup=None):
         assert info["id"] == mod.MOD_ID and info["data"] == "romfs"
         assert info["game"] == ["3.0.0"]
         assert mod.install_recompia(None, mod_target) is None
+        for moves in [True, False]:
+            variant = dict(mod_target, moves=moves)
+            with mod.prepare_package(variant) as archive:
+                mod.install_recompia(archive, variant)
+            assert mod.inspect_romfs(destination / "romfs")["state"] == mod.desired_state(variant)
+            assert mod.inspect_romfs(folder)["state"] == "original"
+            if moves:
+                check_text(source, destination / "romfs", True)
         (destination / "mod.toml").write_text("different")
         try:
             mod.install_recompia(None, mod_target)
@@ -108,9 +118,9 @@ def check(source, nup=None):
             assert mod.inspect_romfs(backup)["state"] == "original"
             assert mod.inspect_romfs(folder)["state"] == "translated"
             layered = dict(target, romfs_path=Path(tmp) / "load" / mod.GAME_TITLE_ID_HEX / "romfs")
-            app.apply_layeredfs(archive, layered)
+            app.replace_overlay(archive, layered)
             assert mod.inspect_romfs(layered["romfs_path"])["state"] == "translated"
-            assert app.apply_layeredfs(archive, layered) is None
+            assert app.replace_overlay(archive, layered) is None
         print("OK: pasta, backup, reversão, versão antiga, LayeredFS", flush=True)
         check_text(source, folder)
         if nup:

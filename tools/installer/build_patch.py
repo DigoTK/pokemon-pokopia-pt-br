@@ -68,7 +68,7 @@ def records(data):
     return result
 
 
-def build(romfs, output):
+def build(romfs, output, moves=False):
     source = {}
     writes = defaultdict(list)
     for name, expected in ORIGINAL.items():
@@ -76,6 +76,8 @@ def build(romfs, output):
         require(hashlib.sha256(data).hexdigest() == expected, f"RomFS 3.0.0 incompatível: {name}")
         source[name] = data
     catalog = json.loads((ROOT / "3.0.0/pt-BR.json").read_text(encoding="utf-8"))
+    if moves:
+        catalog.update(json.loads((ROOT / "3.0.0/golpes.json").read_text(encoding="utf-8")))
     groups = defaultdict(dict)
     for key, text in catalog.items():
         slot, row, col = map(int, key.split(":"))
@@ -116,19 +118,21 @@ def build(romfs, output):
     writes[FDATA].append((len(source[FDATA]), images[len(source[FDATA]):]))
 
     info = {}
-    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as patch:
+    prefix = "golpes/" if moves else ""
+    with zipfile.ZipFile(output, "a" if moves else "w", compression=zipfile.ZIP_DEFLATED) as patch:
         for name, data in source.items():
             changed = bytearray(data)
             ops = []
             for n, (offset, block) in enumerate(writes[name]):
-                member = f"{name}.{n}"
-                patch.writestr(member, block)
+                member = f"{prefix if name in (BIN, IDX) else ''}{name}.{n}"
+                if member not in patch.NameToInfo:
+                    patch.writestr(member, block)
                 changed[offset:offset+len(block)] = block
                 ops.append([offset, member])
             info[name] = dict(size=len(data), original=ORIGINAL[name], writes=ops,
                               translated=hashlib.sha256(changed).hexdigest())
             del changed
-        patch.writestr("manifest.json", json.dumps(info))
+        patch.writestr(prefix + "manifest.json", json.dumps(info))
     print(f"{len(catalog)} campos, {len(groups)} bancos, {len(keys)} imagens")
 
 
@@ -137,6 +141,7 @@ if __name__ == "__main__":
     staging = path.with_suffix(".zip.part")
     try:
         build(Path(sys.argv[1]), staging)
+        build(Path(sys.argv[1]), staging, moves=True)
         staging.replace(path)
     finally:
         staging.unlink(missing_ok=True)

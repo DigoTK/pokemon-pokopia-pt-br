@@ -6,16 +6,18 @@ A comparação usou o par ativo `LD_C0_R.BIN` e `LI_C0_R.IDX` do Recompia 3.0.0 
 
 | Resultado | Campos |
 | --- | ---: |
-| Alterações recuperadas do catálogo anterior | 37.250 |
+| Campos com correspondência na base anterior | 37.250 |
 | Campos traduzidos nesta beta sem correspondência direta | 3.365 |
 | Medidas adicionais com valores métricos do jogo | 14 |
 | **Total de alterações conferidas por releitura** | **40.629** |
 
-As alterações estão distribuídas em 286 bancos e incluem variantes, repetições e 794 campos de medidas ao todo. O número de alterações não representa frases inéditas nem uma porcentagem de cobertura.
+A contagem acima descreve o catálogo padrão. A [opção de golpes em português](golpes-3.0.0.md) altera 217 campos. Desses, 179 já pertenciam à tradução padrão e 38 foram acrescentados. Essa variante totaliza 40.667 campos em 287 bancos.
+
+As alterações padrão estão distribuídas em 286 bancos e incluem variantes, repetições e 794 campos de medidas ao todo. O número de alterações não representa frases inéditas nem uma porcentagem de cobertura.
 
 ## O que ainda pode aparecer no idioma original
 
-Dos 3.723 campos que exigiram comparação adicional, 3.379 mudaram. Entre os 344 restantes há 119 campos em japonês que já estavam no banco de inglês, 90 vocalizações, 57 nomes de Pokémon, 66 comandos ou símbolos e 12 expressões mantidas para conferência. Entre essas expressões estão *Surf 2*, *Glide 2*, *Rollout 2*, *Magnet Rise 2*, *Breakdance* e *Dolloped-Up*. Alguns nomes próprios, golpes, efeitos sonoros e termos iguais nos dois idiomas também permanecem como estavam no catálogo anterior.
+No levantamento inicial, dos 3.723 campos que exigiram comparação adicional, 3.379 mudaram. Entre os 344 restantes há 119 campos em japonês que já estavam no banco de inglês, 90 vocalizações, 57 nomes de Pokémon, 66 comandos ou símbolos e 12 expressões mantidas para conferência. Entre essas expressões estão *Surf 2*, *Glide 2*, *Rollout 2*, *Magnet Rise 2*, *Breakdance* e *Dolloped-Up*. Alguns nomes próprios, golpes, efeitos sonoros e termos iguais nos dois idiomas também permanecem como estavam no catálogo anterior.
 
 A revisão priorizou trocas e presentes do Delibird, receitas, trenó, árvore, meias de Natal, enfeites, fogos de ano-novo, acessórios, fotografias, missões e menus. Os novos diálogos tiveram tradução automática local com [OPUS-MT inglês–português](https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-en-pt) e revisão parcial. Trechos ainda podem soar literais ou apresentar flexões, espaçamento e quebras de linha inadequados.
 

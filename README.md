@@ -4,7 +4,7 @@
 
 Adaptação comunitária e não oficial da [tradução v2.6.1 de LucianoNeo](https://github.com/LucianoNeo/pokemon-pokopia-pt-br/releases/tag/v2.6.1). Para o jogo **2.0.1 ou 2.0.1a**, use aquela versão.
 
-Esta beta inclui os textos do evento de Natal, trocas de presentes, acessórios, fotos, itens e menus da atualização. O catálogo usa a localização em inglês. A tradução das novas falas teve auxílio de tradução automática local e revisão parcial. Ainda pode haver trechos literais, concordância inadequada e quebras de linha fora de lugar. Os nomes de Pokémon e golpes seguem o padrão do projeto original.
+Esta beta inclui os textos do evento de Natal, trocas de presentes, acessórios, fotos, itens e menus da atualização. O catálogo usa a localização em inglês. A tradução das novas falas teve auxílio de tradução automática local e revisão parcial. Ainda pode haver trechos literais, concordância inadequada e quebras de linha fora de lugar. Os nomes dos Pokémon foram preservados. Os nomes dos golpes podem ser traduzidos opcionalmente.
 
 ## Créditos
 
@@ -15,18 +15,21 @@ Esta beta inclui os textos do evento de Natal, trocas de presentes, acessórios,
 
 ## Instalar como mod do Recompia
 
-[Baixar o instalador da beta 3.0.0 para Windows](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/download/v3.0.0-beta.1/Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.1.exe)
-
+[Baixar o instalador da beta 3.0.0 para Windows](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/download/v3.0.0-beta.2/Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.2.exe)
 
 1. Abra o jogo 3.0.0 uma vez para que o Recompia extraia os arquivos. Feche o jogo e o launcher.
-2. Execute **Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.1.exe**. A tradução já está no executável e funciona offline.
+2. Execute **Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.2.exe**. A tradução já está no executável e funciona offline.
 3. Clique em **Instalar como mod do Recompia**. Selecione a pasta que contém `Recompia.exe`.
-4. Confira o destino `mods/pokopia_ptbr`, clique em **Aplicar tradução** e confirme.
+4. Para usar os nomes em português, marque **Traduzir também os nomes dos golpes**. A opção vem desmarcada. Confira o destino `mods/pokopia_ptbr`, clique em **Aplicar tradução** e confirme.
 5. Abra a aba **Mods** do Recompia e confira se **Pokopia PT-BR** está ativo. Use o idioma **inglês** e reinicie o jogo. Se houver mais de um mod de tradução, deixe apenas um ativo.
 
 O instalador lê o caminho configurado no `pkp.ini` e verifica os quatro arquivos pelo SHA-256. O mod é gerado localmente com os arquivos da sua cópia do jogo. Ele preserva o RomFS, o NUP, os saves, os outros mods e a lista de ativação do launcher. Se já houver uma instalação direta da tradução, restaure os originais antes de usar este modo.
 
 Para desativar, desmarque **Pokopia PT-BR** na aba **Mods**. Para remover, feche o jogo e mova apenas `mods/pokopia_ptbr` para fora da pasta de mods.
+
+## Nomes dos golpes
+
+O [glossário com fontes](docs/golpes-3.0.0.md) cobre 36 nomes e 217 campos, incluindo falas e tutoriais. Por exemplo, Water Gun vira Revólver d’Água e Hydro Pump vira Jato d’Água. Para alternar no mod do Recompia, feche o jogo, escolha de novo o botão de mod e reaplique a tradução com a opção desejada. No modo de substituição direta ou NUP, use o backup ou arquivo original.
 
 ## Outros formatos
 

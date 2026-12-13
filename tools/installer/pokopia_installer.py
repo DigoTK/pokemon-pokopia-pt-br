@@ -20,7 +20,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 
-APP_VERSION = "3.0.0-beta.1"
+APP_VERSION = "3.0.0-beta.2"
 GAME_TITLE_ID = 0x0400A3A01EE4C000
 GAME_TITLE_ID_HEX = f"{GAME_TITLE_ID:016X}"
 GAME_VERSION = "3.0.0"
@@ -29,9 +29,9 @@ ASSETS = "motor_asset_re/KIDS_PLATFORM_OUNCE/"
 ROMFS_FILES = ("LD_C0_R.BIN", "LI_C0_R.IDX", ASSETS + "root.rdb", ASSETS + "0x4b13d561.fdata")
 
 
-def manifest():
+def manifest(moves=False):
     with zipfile.ZipFile(PATCH) as patch:
-        return json.loads(patch.read("manifest.json"))
+        return json.loads(patch.read("golpes/manifest.json" if moves else "manifest.json"))
 
 
 def identify(hashes):
@@ -39,7 +39,14 @@ def identify(hashes):
     for state in ("original", "translated"):
         if all(hashes[name] == files[name][state] for name in ROMFS_FILES):
             return state
+    translated = manifest(True)
+    if all(hashes[name] == translated[name]["translated"] for name in ROMFS_FILES):
+        return "translated_moves"
     return None
+
+
+def desired_state(target):
+    return "translated_moves" if target.get("moves") else "translated"
 
 
 NUP_MAGIC = b"NUP\x01"
@@ -331,9 +338,15 @@ def install_recompia(archive, target):
         raise ValueError("A pasta do mod foi redirecionada.")
     if dest.exists():
         metadata = dest / "mod.toml"
-        if (metadata.is_file() and metadata.read_text(encoding="utf-8") == MOD_INFO
-                and (inspect_romfs(dest / "romfs") or {}).get("state") == "translated"):
-            return None
+        if metadata.is_file() and metadata.read_text(encoding="utf-8") == MOD_INFO:
+            state = (inspect_romfs(dest / "romfs") or {}).get("state")
+            if state == desired_state(target):
+                return None
+            if state in ("translated", "translated_moves"):
+                # Only replace a known, intact variant of our mod. The same backup
+                # and rollback logic as LayeredFS protects the previous selection.
+                Installer.replace_overlay(archive, target)
+                return dest
         raise FileExistsError(
             f"Já existe uma pasta diferente em {dest}. Mova-a para fora de mods antes de continuar."
         )
@@ -346,7 +359,7 @@ def install_recompia(archive, target):
             with archive.open(f"{GAME_VERSION}/romfs/{name}") as src, output.open("xb") as dst:
                 shutil.copyfileobj(src, dst, 1024 * 1024)
         (staging / "mod.toml").write_text(MOD_INFO, encoding="utf-8")
-        if (inspect_romfs(staging / "romfs") or {}).get("state") != "translated":
+        if (inspect_romfs(staging / "romfs") or {}).get("state") != desired_state(target):
             raise ValueError("A validação dos arquivos do mod falhou.")
         staging.rename(dest)
     return dest
@@ -440,7 +453,7 @@ def read_original(target, name):
 @contextmanager
 def prepare_package(target):
     """Build only the changed files from the user's own verified game data."""
-    files = manifest()
+    files = manifest(target.get("moves", False))
     with tempfile.TemporaryDirectory(prefix="pokopia-ptbr-") as temp, zipfile.ZipFile(PATCH) as patch:
         folder = Path(temp) / GAME_VERSION / "romfs"
         folder.mkdir(parents=True)
@@ -524,6 +537,13 @@ class Installer:
             justify="left",
         )
         self.status_label.pack(anchor="w", pady=(16, 8))
+
+        self.moves = tk.BooleanVar(value=False)
+        self.moves_option = ttk.Checkbutton(
+            frame, text="Traduzir também os nomes dos golpes (Water Gun → Revólver d’Água)",
+            variable=self.moves,
+        )
+        self.moves_option.pack(anchor="w", pady=(0, 10))
 
         self.list_frame = ttk.LabelFrame(
             frame, text="Versões encontradas", padding=(10, 8)
@@ -697,7 +717,7 @@ class Installer:
             else:
                 description = (
                     f"Pokémon Pokopia {version} "
-                    f"— {'já traduzido' if candidate['state'] == 'translated' else 'original'}"
+                    f"— {'já traduzido' if candidate['state'] != 'original' else 'original'}"
                 )
             check = ttk.Checkbutton(
                 row,
@@ -727,6 +747,7 @@ class Installer:
             return
 
         for item in selected:
+            item["moves"] = self.moves.get()
             if item.get("mode") == "nup":
                 source_path = Path(item["path"])
                 base_name = f"{source_path.stem}-PTBR{source_path.suffix}"
@@ -823,12 +844,14 @@ class Installer:
         if not messagebox.askyesno(
             "Confirmar instalação",
             intro + summary
+            + ("\n\nGolpes em português" if self.moves.get() else "\n\nGolpes em inglês")
             + "\n\nContinuar?",
             parent=self.root,
         ):
             return
 
         self.busy = True
+        self.moves_option.configure(state="disabled")
         self.mod_button.configure(state="disabled")
         self.choose_button.configure(state="disabled")
         self.choose_package_button.configure(state="disabled")
@@ -844,7 +867,9 @@ class Installer:
         for target in targets:
             try:
                 output = backup = None
-                if target.get("state") != "translated":
+                if target.get("state") in ("translated", "translated_moves") and target["state"] != desired_state(target):
+                    raise ValueError("Para mudar os golpes, selecione o RomFS ou NUP original. No Recompia, escolha o modo de mod.")
+                if target.get("state") != desired_state(target):
                     self.events.put(("status", "Validando e traduzindo os arquivos locais…"))
                     with prepare_package(target) as archive:
                         if target.get("mode") == "recompia":
@@ -852,7 +877,7 @@ class Installer:
                         elif target.get("mode") == "nup":
                             output = self.apply_nup_patch(archive, target)
                         elif target.get("mode") == "nsp_mod":
-                            backup = self.apply_layeredfs(archive, target)
+                            backup = self.replace_overlay(archive, target)
                         else:
                             backup = self.apply_patch(archive, target)
                 outcomes.append(
@@ -1050,8 +1075,9 @@ class Installer:
                     pass
             shutil.rmtree(stage, ignore_errors=True)
 
-    def apply_layeredfs(self, archive: FolderPackage, target: dict) -> Path | None:
-        """Install translation files under user/load/<title-id>/romfs for an NSP."""
+    @staticmethod
+    def replace_overlay(archive: FolderPackage, target: dict) -> Path | None:
+        """Update an overlay with a backup and roll back on failure."""
         version = target["version"]
         romfs = Path(target["romfs_path"])
         member_names = {
@@ -1102,7 +1128,7 @@ class Installer:
 
             if all(
                 (romfs / Path(relative)).is_file()
-                and self._file_sha256(romfs / Path(relative)) == entry["sha256"]
+                and Installer._file_sha256(romfs / Path(relative)) == entry["sha256"]
                 for relative, entry in staged_files.items()
             ):
                 return None
@@ -1122,7 +1148,7 @@ class Installer:
                 "installer_version": APP_VERSION,
                 "game_version": version,
                 "title_id": GAME_TITLE_ID_HEX,
-                "source_nsp": str(target["path"]),
+                "source": str(target["path"]),
                 "romfs_path": str(romfs),
                 "created_at": datetime.now().astimezone().isoformat(),
                 "files": list(ROMFS_FILES),
@@ -1278,6 +1304,7 @@ class Installer:
 
     def finish_install(self, outcomes: list[dict]) -> None:
         self.busy = False
+        self.moves_option.configure(state="normal")
         self.mod_button.configure(state="normal")
         self.choose_button.configure(state="normal")
         self.choose_package_button.configure(state="normal")
@@ -1337,6 +1364,7 @@ class Installer:
 
     def finish_error(self, error: str) -> None:
         self.busy = False
+        self.moves_option.configure(state="normal")
         self.mod_button.configure(state="normal")
         self.choose_button.configure(state="normal")
         self.choose_package_button.configure(state="normal")
@@ -1368,9 +1396,10 @@ if __name__ == "__main__":
                     pass
         except Exception:
             sys.exit(1)
-    elif len(sys.argv) == 3 and sys.argv[1] == "--recompia-mod":
+    elif len(sys.argv) in (3, 4) and sys.argv[1] == "--recompia-mod":
         try:
             target = inspect_recompia(Path(sys.argv[2]))
+            target["moves"] = sys.argv[3:] == ["--golpes"]
             with prepare_package(target) as archive:
                 install_recompia(archive, target)
         except Exception:
