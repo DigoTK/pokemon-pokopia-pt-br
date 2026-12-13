@@ -9,9 +9,10 @@ import struct
 import sys
 import tempfile
 import tomllib
+import zipfile
 
 import pokopia_installer as mod
-from build_patch import ROOT, BIN, IDX, decode_bank
+from patch_data import ROOT, BIN, IDX, decode_bank
 
 
 def check_text(source, result, moves=False):
@@ -55,12 +56,24 @@ def check(source, nup=None):
     app = mod.Installer.__new__(mod.Installer)
     app.events = queue.Queue()
     assert mod.inspect_romfs(source)["state"] == "original"
-    assert mod.inspect_romfs(ROOT / "2.0.1/romfs") is None
+    with zipfile.ZipFile(mod.PATCH) as patch_file:
+        assert sorted(patch_file.namelist()) == sorted([
+            "pt-BR.json", "golpes.json", "imagens.patch", "posicoes.json",
+            "manifest.json", "golpes/manifest.json",
+        ])
+        for member in ("pt-BR.json", "golpes.json"):
+            assert patch_file.read(member) == (ROOT / "3.0.0" / member).read_bytes()
+    print("OK: pacote sem arquivos originais do jogo", flush=True)
     with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"LOCALAPPDATA": tmp}):
         folder = Path(tmp) / "nup_dump/base/romfs"
         for name in mod.ROMFS_FILES:
             (folder / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source / name, folder / name)
+        index = folder / IDX
+        previous = index.read_bytes()
+        index.write_bytes(previous[:-1])
+        assert mod.inspect_romfs(folder) is None
+        index.write_bytes(previous)
         target, = mod.find_romfs(Path(tmp))
         root = Path(tmp)
         (root / "Recompia.exe").touch()
@@ -121,7 +134,7 @@ def check(source, nup=None):
             app.replace_overlay(archive, layered)
             assert mod.inspect_romfs(layered["romfs_path"])["state"] == "translated"
             assert app.replace_overlay(archive, layered) is None
-        print("OK: pasta, backup, reversão, versão antiga, LayeredFS", flush=True)
+        print("OK: pasta, backup, reversão, índice incompatível, LayeredFS", flush=True)
         check_text(source, folder)
         if nup:
             dest = Path(tmp) / "test.nup"

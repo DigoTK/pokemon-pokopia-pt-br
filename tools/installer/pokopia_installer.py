@@ -19,8 +19,10 @@ from types import SimpleNamespace
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
+from patch_data import translate
 
-APP_VERSION = "3.0.0-beta.2"
+
+APP_VERSION = "3.0.0-beta.3"
 GAME_TITLE_ID = 0x0400A3A01EE4C000
 GAME_TITLE_ID_HEX = f"{GAME_TITLE_ID:016X}"
 GAME_VERSION = "3.0.0"
@@ -457,14 +459,11 @@ def prepare_package(target):
     with tempfile.TemporaryDirectory(prefix="pokopia-ptbr-") as temp, zipfile.ZipFile(PATCH) as patch:
         folder = Path(temp) / GAME_VERSION / "romfs"
         folder.mkdir(parents=True)
+        source = {name: bytearray(read_original(target, name)) for name in ROMFS_FILES}
+        translate(source, patch, target.get("moves", False))
         for name in ROMFS_FILES:
-            data = bytearray(read_original(target, name))
+            data = source.pop(name)
             info = files[name]
-            if hashlib.sha256(data).hexdigest() != info["original"]:
-                raise ValueError(f"Use uma cópia original do jogo 3.0.0. Arquivo incompatível: {name}")
-            for offset, member in info["writes"]:
-                block = patch.read(member)
-                data[offset:offset + len(block)] = block
             if hashlib.sha256(data).hexdigest() != info["translated"]:
                 raise ValueError(f"Falha na validação da tradução de {name}.")
             (folder / name).parent.mkdir(parents=True, exist_ok=True)
@@ -477,8 +476,8 @@ class Installer:
     def __init__(self) -> None:
         self.root = tk.Tk()
         self.root.title(f"Instalador Pokémon Pokopia PT-BR {APP_VERSION}")
-        self.root.geometry("860x620")
-        self.root.minsize(760, 520)
+        self.root.geometry("860x650")
+        self.root.minsize(760, 550)
         self.root.protocol("WM_DELETE_WINDOW", self.close)
 
         self.events: queue.Queue = queue.Queue()
@@ -502,6 +501,7 @@ class Installer:
             frame,
             text=(
                 "Tradução original de LucianoNeo, com contribuição de Pedro Freitas. Adaptação de DigoTK.\n"
+                "Este patch não inclui nem baixa o jogo ou os arquivos originais. Use sua própria cópia do jogo 3.0.0.\n"
                 "Para manter o jogo intacto, escolha o mod e selecione a pasta que contém Recompia.exe."
             ),
             wraplength=770,

@@ -21,6 +21,12 @@ No levantamento inicial, dos 3.723 campos que exigiram comparação adicional, 3
 
 A revisão priorizou trocas e presentes do Delibird, receitas, trenó, árvore, meias de Natal, enfeites, fogos de ano-novo, acessórios, fotografias, missões e menus. Os novos diálogos tiveram tradução automática local com [OPUS-MT inglês–português](https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-en-pt) e revisão parcial. Trechos ainda podem soar literais ou apresentar flexões, espaçamento e quebras de linha inadequados.
 
+## Revisão da beta 3
+
+Foram revisados 50 campos de trocas, entrega de flores, acessórios, sessões de fotos e diálogos. A revisão corrigiu duas falas de troca com linguagem inadequada, ajustou instruções e preservou os comandos do jogo. Os nomes e as quantidades são preenchidos durante a partida.
+
+A partir desta versão, a reconstrução dos bancos de texto ocorre localmente. O teste verifica a lista de seis entradas do pacote interno e compara os catálogos com os arquivos do projeto.
+
 ## Integridade e limites
 
 - A reconstrução verificou os ponteiros e a descompactação dos bancos alterados. O teste de integração releu as 40.629 mudanças e comparou cada uma com o catálogo.

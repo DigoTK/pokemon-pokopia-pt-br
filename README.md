@@ -1,6 +1,14 @@
 # Pokémon Pokopia em português brasileiro
 
-## Beta 3.0.0 para o jogo 3.0.0
+## Versão 3.0.0-beta.3 para Windows
+
+**[Baixar o pacote DigoTK em ZIP](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/download/v3.0.0-beta.3/Pokemon-Pokopia-PT-BR-DigoTK-v3.0.0-beta.3.zip)** · [Leia-me](LEIA-ME.txt) · [Golpes e fontes](docs/golpes-3.0.0.md)
+
+Extraia o ZIP para acessar o instalador, o `LEIA-ME.txt` e o `GOLPES.txt`.
+
+> **É necessário ter uma cópia própria e legítima do jogo 3.0.0.** O pacote da beta 3 não fornece nem baixa o jogo, atualizações, chaves ou arquivos originais do jogo. O instalador aplica os textos e as alterações gráficas da tradução no seu computador. Compartilhe o link desta página. A pasta do mod gerada localmente, os backups e a cópia traduzida contêm dados da sua instalação e não devem ser redistribuídos.
+
+Projeto de fãs independente, sem vínculo oficial com Nintendo, The Pokémon Company, Game Freak ou Creatures. As marcas pertencem aos respectivos titulares.
 
 Adaptação comunitária e não oficial da [tradução v2.6.1 de LucianoNeo](https://github.com/LucianoNeo/pokemon-pokopia-pt-br/releases/tag/v2.6.1). Para o jogo **2.0.1 ou 2.0.1a**, use aquela versão.
 
@@ -15,10 +23,12 @@ Esta beta inclui os textos do evento de Natal, trocas de presentes, acessórios,
 
 ## Instalar como mod do Recompia
 
-[Baixar o instalador da beta 3.0.0 para Windows](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/download/v3.0.0-beta.2/Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.2.exe)
+**Já usa uma beta anterior?** Feche o Recompia e mova a pasta `mods/pokopia_ptbr` para fora de `mods` antes de instalar a beta 3. Guarde a pasta anterior até conferir a instalação.
+
+[Baixar apenas o instalador para Windows](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/download/v3.0.0-beta.3/Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.3.exe)
 
 1. Abra o jogo 3.0.0 uma vez para que o Recompia extraia os arquivos. Feche o jogo e o launcher.
-2. Execute **Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.2.exe**. A tradução já está no executável e funciona offline.
+2. Execute **Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.3.exe**. A tradução já está no executável e funciona offline.
 3. Clique em **Instalar como mod do Recompia**. Selecione a pasta que contém `Recompia.exe`.
 4. Para usar os nomes em português, marque **Traduzir também os nomes dos golpes**. A opção vem desmarcada. Confira o destino `mods/pokopia_ptbr`, clique em **Aplicar tradução** e confirme.
 5. Abra a aba **Mods** do Recompia e confira se **Pokopia PT-BR** está ativo. Use o idioma **inglês** e reinicie o jogo. Se houver mais de um mod de tradução, deixe apenas um ativo.
@@ -33,10 +43,14 @@ O [glossário com fontes](docs/golpes-3.0.0.md) cobre 36 nomes e 217 campos, inc
 
 ## Outros formatos
 
-- **Pasta RomFS** — a instalação direta substitui quatro arquivos e cria backup em `%LOCALAPPDATA%\PokemonPokopiaPTBR\backups`. Para restaurar, feche o jogo, confira o destino em `backup-manifest.json` e copie de volta o par C0 e a subpasta `motor_asset_re` desse backup. Não copie a pasta `2.0.1` sobre o jogo 3.0.0.
+- **Pasta RomFS** — a instalação direta substitui quatro arquivos e cria backup em `%LOCALAPPDATA%\PokemonPokopiaPTBR\backups`. Para restaurar, feche o jogo, confira o destino em `backup-manifest.json` e copie de volta o par C0 e a subpasta `motor_asset_re` desse backup.
 
 - **NUP** — escolha **Selecionar NSP/NUP** e salve a cópia traduzida em outro arquivo. Reserve espaço para uma cópia completa do jogo e para arquivos temporários. O NUP original é preservado.
 - **NSP** — o arquivo não é alterado. Para gerar o mod LayeredFS, selecione também um RomFS original extraído da versão 3.0.0 e a pasta `load` do perfil do Eglantine. O instalador não consegue verificar o título de um NSP criptografado. Use o NSP correto e confira o perfil antes de confirmar.
+
+## Conteúdo da distribuição
+
+Desde a beta 3, o instalador reconstrói os bancos de texto usando sua cópia local. O pacote de tradução contém catálogos em português, alterações referentes a 40 imagens traduzidas e metadados para aplicação e verificação. Os quatro arquivos de RomFS da versão 2.0.1 herdados do projeto original saíram da árvore atual. O histórico Git e as versões anteriores permanecem disponíveis.
 
 ## Desenvolvimento
 

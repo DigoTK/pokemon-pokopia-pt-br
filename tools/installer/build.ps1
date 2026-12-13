@@ -36,7 +36,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "Não foi possível instalar o PyInstaller."
 }
 
-$name = "Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.2"
+$name = "Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.3"
 $workPath = Join-Path $buildRoot "work"
 $specPath = Join-Path $buildRoot "spec"
 New-Item -ItemType Directory -Force -Path $workPath, $specPath | Out-Null
@@ -48,6 +48,7 @@ $pyinstallerArgs = @(
 
     "-m", "PyInstaller",
     "--onefile",
+    "--paths", (Join-Path $PSScriptRoot "../text-editor"),
     "--windowed",
     "--add-data", ("${patch};."),
     "--clean",
