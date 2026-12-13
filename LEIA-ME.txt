@@ -1,5 +1,5 @@
 Pokémon Pokopia em português brasileiro
-DigoTK • Versão 3.0.0-beta.6 para Windows • Jogo 3.0.0
+DigoTK • Versão 3.0.0-beta.7 para Windows • Jogo 3.0.0
 
 SOBRE O PROJETO
 
@@ -21,7 +21,7 @@ COMO INSTALAR NO RECOMPIA
 
 1. Extraia o ZIP. Abra o jogo 3.0.0 uma vez pelo Recompia para preparar
    os arquivos locais. Feche o jogo e o launcher.
-2. Execute Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.6.exe.
+2. Execute Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.7.exe.
 3. Clique em “Instalar como mod do Recompia” e selecione a pasta que
    contém Recompia.exe. Esse modo mantém os arquivos originais intactos.
 4. Se quiser, marque “Traduzir também os nomes dos golpes”. Por padrão,

@@ -50,6 +50,15 @@ Em relação à beta 5, mudaram 130 campos distintos. A contagem inclui ajustes 
 - Correções de interjeições em inglês, concordância nas recompensas das brincadeiras e quatro falas que continham insultos indevidos.
 - Future Sight passa a respeitar a opção de golpes. O glossário chega a 38 nomes e 220 campos, com a referência de Pokémon UNITE para Visão do Futuro.
 
+## Revisão da beta 7
+
+Em relação à beta 6, mudaram 210 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.
+
+- Revisão da brincadeira de imitar vozes e das conversas sobre amigos, obras, mudanças de visual e convivência na mesma casa, com variações para 17 perfis de fala.
+- Ajustes de concordância nas histórias sobre o Professor Tangrowth. Corrigimos também trechos em inglês, reticências partidas e descrições de objetos.
+- Conferência das 45 entradas que usam a especialidade Transformar. As missões de Lapras, Machoke e Dragonite agora explicam em qual Pokémon o jogador deve se transformar.
+- Novos testes de leitura com nomes de dois jogadores, referências a Pokémon e o verbo inserido pelo jogo.
+
 ## Integridade e limites
 
 - A reconstrução verificou os ponteiros e a descompactação dos bancos alterados. O teste de integração releu as 40.630 mudanças e comparou cada uma com o catálogo.

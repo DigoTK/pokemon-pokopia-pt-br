@@ -2,6 +2,15 @@
 
 Este fork parte da [tradução e do instalador 2.6.1 de LucianoNeo](https://github.com/LucianoNeo/pokemon-pokopia-pt-br/releases/tag/v2.6.1). Pedro Freitas contribuiu para o catálogo original. DigoTK é colaborador do fork. A adaptação utiliza IA e está em fase de testes. O pacote exige uma cópia própria do jogo 3.0.0.
 
+## [3.0.0-beta.7](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/tag/v3.0.0-beta.7)
+
+Em relação à beta 6, mudaram 210 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.
+
+- Revisão da brincadeira de imitar vozes e das conversas sobre amigos, obras, mudanças de visual e convivência na mesma casa, com variações para 17 perfis de fala.
+- Ajustes de concordância nas histórias sobre o Professor Tangrowth. Corrigimos também trechos em inglês, reticências partidas e descrições de objetos.
+- Conferência das 45 entradas que usam a especialidade Transformar. As missões de Lapras, Machoke e Dragonite agora explicam em qual Pokémon o jogador deve se transformar.
+- Novos testes de leitura com nomes de dois jogadores, referências a Pokémon e o verbo inserido pelo jogo.
+
 ## [3.0.0-beta.6](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/tag/v3.0.0-beta.6)
 
 Em relação à beta 5, mudaram 130 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.
