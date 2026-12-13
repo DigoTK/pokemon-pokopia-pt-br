@@ -2,6 +2,15 @@
 
 Este fork parte da [tradução e do instalador 2.6.1 de LucianoNeo](https://github.com/LucianoNeo/pokemon-pokopia-pt-br/releases/tag/v2.6.1). Pedro Freitas contribuiu para o catálogo original. DigoTK é colaborador do fork. A adaptação utiliza IA e está em fase de testes. O pacote exige uma cópia própria do jogo 3.0.0.
 
+## [3.0.0-beta.5](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/tag/v3.0.0-beta.5)
+
+Em relação à beta 4, mudaram 278 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.
+
+- As dicas e a ajuda explicam como andar e correr, registrar golpes, usar a câmera e recuperar PP. Restabelecemos instruções omitidas e ajustamos a posição dos ícones de botão.
+- Correções de objetivos de missões, incluindo onde instalar equipamentos à beira da água, como construir andares e o que fazer após preparar uma salada.
+- Revisão das enquetes do multijogador, de descrições de objetos e de falas com problemas de concordância.
+- A dica da festa da chuva agora respeita a escolha entre Rain Dance e Dança da Chuva. A opção de golpes abrange 219 campos.
+
 ## [3.0.0-beta.4](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/tag/v3.0.0-beta.4)
 
 Em relação à beta 3, mudaram 2.738 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.

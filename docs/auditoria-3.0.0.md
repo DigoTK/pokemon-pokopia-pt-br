@@ -11,7 +11,7 @@ A comparação usou o par ativo `LD_C0_R.BIN` e `LI_C0_R.IDX` do Recompia 3.0.0 
 | Medidas adicionais com valores métricos do jogo | 14 |
 | **Campos verificados por comparação dos arquivos gerados** | **40.630** |
 
-A contagem acima descreve o catálogo padrão. A [opção de golpes em português](golpes-3.0.0.md) altera 218 campos. Desses, 180 já pertenciam à tradução padrão e 38 foram acrescentados. Essa variante totaliza 40.668 campos em 287 bancos.
+A contagem acima descreve o catálogo padrão. A [opção de golpes em português](golpes-3.0.0.md) altera 219 campos. Desses, 181 já pertenciam à tradução padrão e 38 foram acrescentados. Essa variante totaliza 40.668 campos em 287 bancos.
 
 As alterações padrão estão distribuídas em 286 bancos e incluem variantes, repetições e 794 campos de medidas ao todo. O número de alterações não representa frases inéditas nem uma porcentagem de cobertura.
 
@@ -32,6 +32,15 @@ A partir desta versão, a reconstrução dos bancos de texto ocorre localmente. 
 A beta 4 altera 2.738 identificadores em relação à beta 3. Essa contagem inclui correções de espaçamento, pontuação, comandos de quantidade e quebras de linha. A forma especial de Alcremie passou de *Dolloped-Up* para *Forma de Gala*, uma adaptação deste fork.
 
 A revisão contextual incluiu o encontro com o professor, as falas de Galcremie, fotos, acessórios, trocas de presentes, falas de 19 perfis de Pokémon, tutoriais e textos de diários e revistas. A verificação automática cobre os dois catálogos, mas não substitui a leitura individual de cada diálogo nem o teste dentro do jogo.
+
+## Revisão da beta 5
+
+Em relação à beta 4, mudaram 278 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.
+
+- As dicas e a ajuda explicam como andar e correr, registrar golpes, usar a câmera e recuperar PP. Restabelecemos instruções omitidas e ajustamos a posição dos ícones de botão.
+- Correções de objetivos de missões, incluindo onde instalar equipamentos à beira da água, como construir andares e o que fazer após preparar uma salada.
+- Revisão das enquetes do multijogador, de descrições de objetos e de falas com problemas de concordância.
+- A dica da festa da chuva agora respeita a escolha entre Rain Dance e Dança da Chuva. A opção de golpes abrange 219 campos.
 
 ## Integridade e limites
 

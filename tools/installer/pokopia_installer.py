@@ -22,7 +22,7 @@ from tkinter import filedialog, messagebox, ttk
 from patch_data import translate
 
 
-APP_VERSION = "3.0.0-beta.4"
+APP_VERSION = "3.0.0-beta.5"
 GAME_TITLE_ID = 0x0400A3A01EE4C000
 GAME_TITLE_ID_HEX = f"{GAME_TITLE_ID:016X}"
 GAME_VERSION = "3.0.0"
@@ -343,7 +343,7 @@ def existing_mod(dest):
     metadata = dest / "mod.toml"
     if metadata.is_file() and metadata.resolve() == metadata and metadata.stat().st_size < 4096:
         contents = metadata.read_text(encoding="utf-8-sig")
-        for version in (APP_VERSION, "3.0.0-beta.1", "3.0.0-beta.2", "3.0.0-beta.3"):
+        for version in (APP_VERSION, "3.0.0-beta.1", "3.0.0-beta.2", "3.0.0-beta.3", "3.0.0-beta.4"):
             expected = MOD_INFO.replace(APP_VERSION, version)
             legacy = expected.replace("Fork com contribuição de DigoTK.", "Adaptação de DigoTK.")
             if contents in (expected, legacy):

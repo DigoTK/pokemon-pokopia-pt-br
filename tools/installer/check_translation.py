@@ -48,6 +48,14 @@ def validate(catalog):
                 issues.append((key, line[:100]))
     if issues:
         raise ValueError(f"{len(issues)} ocorrências a conferir. {issues[:12]}")
+    for key, text in catalog.items():
+        if re.search(r"\w<\$keyicon\(\d+\)>|<\$keyicon\(\d+\)>\w", text):
+            raise ValueError(f"Botão colado a uma palavra em {key}")
+    walk = display(catalog["5455:32:0"])
+    assert walk == "Incline ◆ para andar. Para correr, aperte ◆ ou mantenha ◆ pressionado."
+    assert "desmaiar" in display(catalog["5455:94:0"])
+    assert "à beira da água" in display(catalog["5473:65:0"])
+    assert "coma à vontade" in display(catalog["5473:124:0"])
     crown = display(catalog["3862:70:0"], sample=True)
     assert "Já decidiu quem vai usar a Coroa de flores?" in crown and "Digo!" in crown
     assert "Digo criou habitats" in display(catalog["3862:32:0"], sample=True)
@@ -59,5 +67,7 @@ def validate(catalog):
 if __name__ == "__main__":
     base, moves = [json.loads((CATALOG / name).read_text(encoding="utf-8"))
                    for name in ("pt-BR.json", "golpes.json")]
+    assert "Rain Dance" in base["5455:96:0"]
+    assert "Dança da Chuva" in moves["5455:96:0"]
     validate(base)
     validate(base | moves)
