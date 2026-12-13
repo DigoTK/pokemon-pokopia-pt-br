@@ -1,12 +1,13 @@
 # Nomes de golpes e ações em português brasileiro
 
-A opção **Traduzir também os nomes dos golpes** muda 217 campos do catálogo. Desmarcada, mantém a preferência por nomes em inglês. A lista inclui ações de exploração e referências em falas, itens e tutoriais.
+A opção **Traduzir também os nomes dos golpes** muda 218 campos do catálogo. Desmarcada, mantém a preferência por nomes em inglês. A lista inclui ações de exploração e referências em falas, itens e tutoriais.
 
 As referências são de outras mídias da franquia. Este glossário é uma escolha da comunidade para Pokopia. A tabela identifica os casos em que a conferência se baseou em transcrições ou fontes secundárias.
 
 | Nome em inglês | Nome escolhido | Referência |
 | --- | --- | --- |
 | Aura Sphere | Aura Esférica | [Pokémon GO](https://pokemongo.com/pt-BR/news/go-battle-league-tales-of-transformation) |
+| Blaze Kick | Chute Labareda | [Referência secundária · Pokémon GO Bauru](https://pokemongobauru.blogspot.com/2019/12/traducoes-movimentos-golpes-dos-pokemon.html) |
 | Bonemerang | Ossomerangue | [Marowak](https://www.pokemon.com/br/pokemon-estampas-ilustradas/cartas-de-pokemon/series/swsh5/70/) |
 | Bounce | Ricochete | [Ricochete no Estampas Ilustradas](https://www.pokemon.com/br/pokemon-estampas-ilustradas/cartas-de-pokemon/series/swsh8/61/) |
 | Bulldoze | Tremor | [Pokémon GO](https://pokemongo.com/pt-BR/news/go-battle-league-twilight-trails) |
@@ -49,4 +50,4 @@ As referências são de outras mídias da franquia. Este glossário é uma escol
 - Em Rototiller, a [carta brasileira de Drilbur transcrita](https://supertcg.com.br/cartas-expansao-eclipse-cosmico/drilbur_114-236/) mantém o inglês. **Arar a Terra** descreve o preparo do solo para o plantio. É uma adaptação do fork.
 - **Camuflagem** e **Estocagem** foram cotejadas com fontes secundárias sobre a localização brasileira. Estocagem é o nome do golpe. O comando comum de guardar um item continua a usar um verbo.
 - O movimento Dive vira **Mergulho**, mas Dive Ball e o título da música continuam como no catálogo base. O nome da banda Overdrive também foi preservado.
-- Para a revisão, edite [os 217 campos opcionais](../3.0.0/golpes.json) e mantenha o [glossário](../3.0.0/glossario-golpes.json) em sincronia. O instalador não substitui palavras durante o jogo.
+- Para a revisão, edite [os 218 campos opcionais](../3.0.0/golpes.json) e mantenha o [glossário](../3.0.0/glossario-golpes.json) em sincronia. O instalador não substitui palavras durante o jogo.

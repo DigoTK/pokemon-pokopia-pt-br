@@ -22,7 +22,7 @@ from tkinter import filedialog, messagebox, ttk
 from patch_data import translate
 
 
-APP_VERSION = "3.0.0-beta.3"
+APP_VERSION = "3.0.0-beta.4"
 GAME_TITLE_ID = 0x0400A3A01EE4C000
 GAME_TITLE_ID_HEX = f"{GAME_TITLE_ID:016X}"
 GAME_VERSION = "3.0.0"
@@ -278,6 +278,7 @@ IGNORED_DIRS = {
     "mods",
     "backup",
     "backups",
+    "backups-ptbr",
 }
 
 
@@ -295,7 +296,7 @@ MOD_INFO = f"""id = "{MOD_ID}"
 name = "Pokopia PT-BR"
 version = "{APP_VERSION}"
 authors = ["LucianoNeo", "Pedro Freitas (p-freitas)", "DigoTK"]
-description = "Português brasileiro para Pokopia 3.0.0. Selecione inglês no jogo. Tradução original de LucianoNeo com contribuição de Pedro Freitas. Adaptação de DigoTK."
+description = "Português brasileiro para Pokopia 3.0.0. Selecione inglês no jogo. Tradução original de LucianoNeo com contribuição de Pedro Freitas. Fork com contribuição de DigoTK."
 game = ["3.0.0"]
 affects = "visual"
 data = "romfs"
@@ -326,34 +327,45 @@ def inspect_recompia(selected: Path):
             dest = root / "mods" / MOD_ID / "romfs"
             if dest.resolve() != dest or source.resolve().is_relative_to(dest.parent):
                 raise ValueError("Destino de mod inválido ou redirecionado.")
-            return dict(info, mode="recompia", romfs_path=dest)
+            return dict(info, mode="recompia", romfs_path=dest, previous=existing_mod(dest.parent))
     raise ValueError(
         "Não encontrei o RomFS original 3.0.0 do Recompia. Faça a configuração "
         "do jogo no launcher ou restaure o backup original antes de instalar o mod."
     )
 
 
-def install_recompia(archive, target):
-    """Publish a complete data mod in a new directory. Never write to the source."""
-    dest = target["romfs_path"].parent
-    if dest.resolve() != dest or dest.name != MOD_ID or dest.parent.name != "mods":
+def existing_mod(dest):
+    """Only accept metadata produced by this fork. A backup never goes under mods."""
+    if dest.resolve() != dest or dest.is_symlink() or dest.is_junction():
         raise ValueError("A pasta do mod foi redirecionada.")
-    if dest.exists():
-        metadata = dest / "mod.toml"
-        if metadata.is_file() and metadata.read_text(encoding="utf-8") == MOD_INFO:
-            state = (inspect_romfs(dest / "romfs") or {}).get("state")
-            if state == desired_state(target):
-                return None
-            if state in ("translated", "translated_moves"):
-                # Only replace a known, intact variant of our mod. The same backup
-                # and rollback logic as LayeredFS protects the previous selection.
-                Installer.replace_overlay(archive, target)
-                return dest
-        raise FileExistsError(
-            f"Já existe uma pasta diferente em {dest}. Mova-a para fora de mods antes de continuar."
-        )
+    if not dest.exists():
+        return None
+    metadata = dest / "mod.toml"
+    if metadata.is_file() and metadata.resolve() == metadata and metadata.stat().st_size < 4096:
+        contents = metadata.read_text(encoding="utf-8-sig")
+        for version in (APP_VERSION, "3.0.0-beta.1", "3.0.0-beta.2", "3.0.0-beta.3"):
+            expected = MOD_INFO.replace(APP_VERSION, version)
+            legacy = expected.replace("Fork com contribuição de DigoTK.", "Adaptação de DigoTK.")
+            if contents in (expected, legacy):
+                return version
+    raise FileExistsError(f"A pasta {dest} não corresponde a uma versão conhecida de Pokopia PT-BR.")
+
+
+def install_recompia(archive, target):
+    """Stage and verify first, then replace the entire previous mod, with rollback."""
+    dest = target["romfs_path"].parent
+    root = dest.parent.parent
+    if (dest != root / "mods" / MOD_ID or dest.resolve() != dest
+            or not (root / "Recompia.exe").is_file()
+            or Path(target["path"]).resolve().is_relative_to(dest)):
+        raise ValueError("Destino do mod inválido.")
+    target.pop("mod_backup", None)
+    previous = existing_mod(dest)
+    if previous == APP_VERSION:
+        if (inspect_romfs(dest / "romfs") or {}).get("state") == desired_state(target):
+            return None
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".ptbr-", dir=dest.parent.parent) as tmp:
+    with tempfile.TemporaryDirectory(prefix=".ptbr-", dir=root) as tmp:
         staging = Path(tmp) / MOD_ID
         for name in ROMFS_FILES:
             output = staging / "romfs" / name
@@ -361,10 +373,31 @@ def install_recompia(archive, target):
             with archive.open(f"{GAME_VERSION}/romfs/{name}") as src, output.open("xb") as dst:
                 shutil.copyfileobj(src, dst, 1024 * 1024)
         (staging / "mod.toml").write_text(MOD_INFO, encoding="utf-8")
-        if (inspect_romfs(staging / "romfs") or {}).get("state") != desired_state(target):
+        if (existing_mod(staging) != APP_VERSION or
+                (inspect_romfs(staging / "romfs") or {}).get("state") != desired_state(target)):
             raise ValueError("A validação dos arquivos do mod falhou.")
-        staging.rename(dest)
-    return dest
+        if existing_mod(dest) != previous:
+            raise RuntimeError("O mod mudou durante a instalação. Tente novamente com o jogo fechado.")
+        backup = None
+        if previous:
+            backups = root / "backups-ptbr"
+            if backups.resolve() != backups or backups.is_symlink() or backups.is_junction():
+                raise ValueError("Pasta de backups redirecionada.")
+            backups.mkdir(exist_ok=True)
+            backup = Path(tempfile.mkdtemp(prefix=previous + "-", dir=backups)) / MOD_ID
+            dest.rename(backup)
+        try:
+            staging.rename(dest)
+        except OSError:
+            if backup is not None:
+                try:
+                    backup.rename(dest)
+                except OSError as err:
+                    raise RuntimeError(f"Feche o jogo. O mod anterior está salvo em {backup}.") from err
+            raise
+        if backup is not None:
+            target["mod_backup"] = backup
+        return dest
 
 
 def find_romfs(selected: Path) -> list[dict]:
@@ -500,7 +533,7 @@ class Installer:
         ttk.Label(
             frame,
             text=(
-                "Tradução original de LucianoNeo, com contribuição de Pedro Freitas. Adaptação de DigoTK.\n"
+                "Tradução original de LucianoNeo, com contribuição de Pedro Freitas. Fork com contribuição de DigoTK.\n"
                 "Este patch não inclui nem baixa o jogo ou os arquivos originais. Use sua própria cópia do jogo 3.0.0.\n"
                 "Para manter o jogo intacto, escolha o mod e selecione a pasta que contém Recompia.exe."
             ),
@@ -681,7 +714,9 @@ class Installer:
         if len(results) == 1:
             candidate = results[0]
             if candidate.get("mode") == "recompia":
-                status = "Mod do Recompia selecionado. Os arquivos do jogo serão apenas lidos."
+                previous = candidate.get("previous")
+                status = (f"Mod instalado: {previous}. Versão do instalador: {APP_VERSION}."
+                          if previous else "Mod do Recompia selecionado. Os arquivos do jogo serão apenas lidos.")
             elif candidate.get("mode") == "nsp_mod":
                 status = (
                     "NSP reconhecido. O instalador criará um mod LayeredFS para "
@@ -826,7 +861,9 @@ class Installer:
             for item in selected
         )
         if any(item.get("mode") == "recompia" for item in selected):
-            intro = "Vou instalar um mod separado. Nenhum arquivo do jogo será substituído.\n\n"
+            intro = (f"Vou instalar Pokopia PT-BR {APP_VERSION}. Feche o jogo e o launcher.\n"
+                     "O mod anterior será removido de mods e guardado em backups-ptbr. "
+                     "O jogo e os outros mods serão preservados.\n\n")
         elif any(item.get("mode") == "nup" for item in selected):
             intro = (
                 "Vou criar uma cópia NUP traduzida e manter o arquivo original intacto:\n\n"
@@ -874,6 +911,7 @@ class Installer:
                     with prepare_package(target) as archive:
                         if target.get("mode") == "recompia":
                             output = install_recompia(archive, target)
+                            backup = target.get("mod_backup")
                         elif target.get("mode") == "nup":
                             output = self.apply_nup_patch(archive, target)
                         elif target.get("mode") == "nsp_mod":
@@ -1319,10 +1357,12 @@ class Installer:
             elif result["mode"] == "recompia":
                 status = "Mod já instalado" if result["already_installed"] else "Mod instalado"
                 lines.append(
-                    f"{status} em {Path(result['romfs_path']).parent}\n"
+                    f"{status} ({APP_VERSION}) em {Path(result['romfs_path']).parent}\n"
                     "Confira se Pokopia PT-BR está ativo na aba Mods do Recompia. "
                     "Use o idioma inglês no jogo. Para desativar, desmarque o mod."
                 )
+                if result["backup"]:
+                    lines.append(f"Versão anterior guardada em {result['backup']}")
             elif result["already_installed"]:
                 if result["mode"] == "nup":
                     lines.append("O NUP selecionado já contém esses arquivos traduzidos.")

@@ -31,18 +31,22 @@ if ($LASTEXITCODE -ne 0) {
     throw "Não foi possível preparar o pip no ambiente de compilação."
 }
 
-& $pythonPath -m pip install pyinstaller==6.22.3 zstandard==0.26.0
+& $pythonPath -m pip install pyinstaller==6.22.3 zstandard==0.26.0 ispc_texcomp==1.0.1
 if ($LASTEXITCODE -ne 0) {
     throw "Não foi possível instalar o PyInstaller."
 }
 
-$name = "Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.3"
+$version = [regex]::Match((Get-Content -LiteralPath $sourcePath -Raw), 'APP_VERSION = "([^"]+)"').Groups[1].Value
+if (-not $version) { throw "Versão do instalador ausente." }
+$name = "Pokemon-Pokopia-PT-BR-Installer-v$version"
+$credit = Join-Path $buildRoot "credit.rgba"
+& (Join-Path $PSScriptRoot "title_credit.ps1") -Version $version -Destination $credit
 $workPath = Join-Path $buildRoot "work"
 $specPath = Join-Path $buildRoot "spec"
 New-Item -ItemType Directory -Force -Path $workPath, $specPath | Out-Null
 
 $patch = Join-Path $PSScriptRoot "ptbr.zip"
-& $pythonPath (Join-Path $PSScriptRoot "build_patch.py") $RomFS $patch
+& $pythonPath (Join-Path $PSScriptRoot "build_patch.py") $RomFS $patch $credit
 if ($LASTEXITCODE -ne 0) { throw "Falha ao criar o pacote de tradução." }
 $pyinstallerArgs = @(
 

@@ -1,5 +1,5 @@
 Pokémon Pokopia em português brasileiro
-DigoTK • Versão 3.0.0-beta.3 para Windows • Jogo 3.0.0
+DigoTK • Versão 3.0.0-beta.4 para Windows • Jogo 3.0.0
 
 SOBRE O PROJETO
 
@@ -21,7 +21,7 @@ COMO INSTALAR NO RECOMPIA
 
 1. Extraia o ZIP. Abra o jogo 3.0.0 uma vez pelo Recompia para preparar
    os arquivos locais. Feche o jogo e o launcher.
-2. Execute Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.3.exe.
+2. Execute Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.4.exe.
 3. Clique em “Instalar como mod do Recompia” e selecione a pasta que
    contém Recompia.exe. Esse modo mantém os arquivos originais intactos.
 4. Se quiser, marque “Traduzir também os nomes dos golpes”. Por padrão,
@@ -32,9 +32,11 @@ COMO INSTALAR NO RECOMPIA
 
 Para trocar o idioma dos golpes, feche o jogo e reaplique a mesma versão
 do mod com a opção desejada. Para desativar a tradução, desmarque o mod
-no launcher e reinicie o jogo. Para atualizar de uma beta anterior, mova
-a pasta mods/pokopia_ptbr para fora de mods antes de instalar. Se já
-alterou os arquivos originais, restaure o backup antes de usar o mod.
+no launcher e reinicie o jogo. Ao atualizar, o instalador remove o mod
+anterior de mods/pokopia_ptbr e guarda uma cópia em backups-ptbr,
+fora da pasta de mods. Se a versão anterior não for reconhecida, a
+instalação será interrompida. Se já alterou os arquivos originais,
+restaure o backup antes de usar o mod.
 
 COMO ESCOLHEMOS OS NOMES DOS GOLPES
 
@@ -45,7 +47,7 @@ a carta de Poliwag distingue Water Gun (Revólver d'Água) de Hydro Pump
 no glossário. Para Rototiller, escolhemos “Arar a Terra” porque o golpe
 prepara o solo para plantar. Essa é uma adaptação da equipe do fork.
 
-Veja GOLPES.txt para consultar os 36 nomes e suas referências.
+Veja GOLPES.txt para consultar os 37 nomes e suas referências.
 As escolhas fazem parte desta tradução de fãs.
 
 CRÉDITOS E LINKS
@@ -56,7 +58,7 @@ https://github.com/LucianoNeo/pokemon-pokopia-pt-br/releases/tag/v2.6.1
 Pedro Freitas (@p-freitas) contribuiu para o catálogo de textos original.
 https://github.com/p-freitas
 
-DigoTK mantém esta adaptação para o jogo 3.0.0, com auxílio de IA.
+DigoTK é colaborador deste fork para o jogo 3.0.0, com auxílio de IA.
 https://github.com/DigoTK/pokemon-pokopia-pt-br
 
 O mod usa o formato de dados documentado pelo projeto Modtopia.

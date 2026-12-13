@@ -7,11 +7,11 @@ A comparação usou o par ativo `LD_C0_R.BIN` e `LI_C0_R.IDX` do Recompia 3.0.0 
 | Resultado | Campos |
 | --- | ---: |
 | Campos com correspondência na base anterior | 37.250 |
-| Campos traduzidos nesta beta sem correspondência direta | 3.365 |
+| Campos traduzidos nesta beta sem correspondência direta | 3.366 |
 | Medidas adicionais com valores métricos do jogo | 14 |
-| **Total de alterações conferidas por releitura** | **40.629** |
+| **Campos verificados por comparação dos arquivos gerados** | **40.630** |
 
-A contagem acima descreve o catálogo padrão. A [opção de golpes em português](golpes-3.0.0.md) altera 217 campos. Desses, 179 já pertenciam à tradução padrão e 38 foram acrescentados. Essa variante totaliza 40.667 campos em 287 bancos.
+A contagem acima descreve o catálogo padrão. A [opção de golpes em português](golpes-3.0.0.md) altera 218 campos. Desses, 180 já pertenciam à tradução padrão e 38 foram acrescentados. Essa variante totaliza 40.668 campos em 287 bancos.
 
 As alterações padrão estão distribuídas em 286 bancos e incluem variantes, repetições e 794 campos de medidas ao todo. O número de alterações não representa frases inéditas nem uma porcentagem de cobertura.
 
@@ -27,10 +27,16 @@ Foram revisados 50 campos de trocas, entrega de flores, acessórios, sessões de
 
 A partir desta versão, a reconstrução dos bancos de texto ocorre localmente. O teste verifica a lista de seis entradas do pacote interno e compara os catálogos com os arquivos do projeto.
 
+## Revisão da beta 4
+
+A beta 4 altera 2.738 identificadores em relação à beta 3. Essa contagem inclui correções de espaçamento, pontuação, comandos de quantidade e quebras de linha. A forma especial de Alcremie passou de *Dolloped-Up* para *Forma de Gala*, uma adaptação deste fork.
+
+A revisão contextual incluiu o encontro com o professor, as falas de Galcremie, fotos, acessórios, trocas de presentes, falas de 19 perfis de Pokémon, tutoriais e textos de diários e revistas. A verificação automática cobre os dois catálogos, mas não substitui a leitura individual de cada diálogo nem o teste dentro do jogo.
+
 ## Integridade e limites
 
-- A reconstrução verificou os ponteiros e a descompactação dos bancos alterados. O teste de integração releu as 40.629 mudanças e comparou cada uma com o catálogo.
-- Foram reaproveitados 40 recursos gráficos traduzidos da versão anterior após comparação de identificadores e metadados. Uma imagem pode manter o crédito de revisão anterior.
+- A reconstrução verificou os ponteiros e a descompactação dos bancos alterados. O teste de integração releu as 40.630 mudanças e comparou cada uma com o catálogo.
+- Foram reaproveitados 40 recursos gráficos traduzidos da versão anterior após comparação de identificadores e metadados. A tela inicial mostra a autoria da tradução, o fork e a versão gerada na compilação.
 - O modo de mod gera uma pasta separada. Em ambiente de teste, a instalação preservou os hashes dos originais, reconheceu a reinstalação e recusou uma pasta conflitante.
 - Foram testados a restauração após falha simulada e o conteúdo dos arquivos gerados em pasta, na estrutura LayeredFS e em cópia de NUP. O teste da cópia verificou também os metadados e as entradas não alteradas.
 - A auditoria não incluiu OCR amplo de texturas ou vídeos, teste visual dentro do jogo, ativação no launcher nem partidas on-line. Não há garantia de ausência total de inglês.

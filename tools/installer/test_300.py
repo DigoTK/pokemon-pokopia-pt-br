@@ -102,6 +102,39 @@ def check(source, nup=None):
             assert mod.inspect_romfs(folder)["state"] == "original"
             if moves:
                 check_text(source, destination / "romfs", True)
+        old_info = mod.MOD_INFO.replace(mod.APP_VERSION, "3.0.0-beta.2").replace(
+            "Fork com contribuição de DigoTK.", "Adaptação de DigoTK.")
+        (destination / "mod.toml").write_text(old_info, encoding="utf-8")
+        (destination / "obsolete.txt").write_text("old")
+        other = root / "mods" / "other"
+        other.mkdir()
+        (other / "marker").write_text("preserve")
+        target_old = mod.inspect_recompia(root)
+        assert target_old["previous"] == "3.0.0-beta.2"
+        with mod.prepare_package(target_old) as archive:
+            rename = Path.rename
+
+            def fail_publish(path, goal):
+                if goal == destination and path.parent.name.startswith(".ptbr-"):
+                    raise PermissionError("simulated busy file")
+                return rename(path, goal)
+
+            with patch.object(Path, "rename", fail_publish):
+                try:
+                    mod.install_recompia(archive, target_old)
+                except PermissionError:
+                    pass
+                else:
+                    raise AssertionError("rollback not exercised")
+            assert mod.existing_mod(destination) == "3.0.0-beta.2"
+            assert (destination / "obsolete.txt").exists()
+            assert mod.install_recompia(archive, target_old) == destination
+            assert (target_old["mod_backup"] / "obsolete.txt").read_text() == "old"
+            assert not (destination / "obsolete.txt").exists()
+            assert mod.existing_mod(destination) == mod.APP_VERSION
+            assert (other / "marker").read_text() == "preserve"
+            assert mod.inspect_romfs(folder)["state"] == "original"
+        print("OK: troca integral do mod, reversão, backup externo e outros mods", flush=True)
         (destination / "mod.toml").write_text("different")
         try:
             mod.install_recompia(None, mod_target)

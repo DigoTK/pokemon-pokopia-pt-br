@@ -1,0 +1,30 @@
+# Histórico de alterações
+
+Este fork parte da [tradução e do instalador 2.6.1 de LucianoNeo](https://github.com/LucianoNeo/pokemon-pokopia-pt-br/releases/tag/v2.6.1). Pedro Freitas contribuiu para o catálogo original. DigoTK é colaborador do fork. A adaptação utiliza IA e está em fase de testes. O pacote exige uma cópia própria do jogo 3.0.0.
+
+## [3.0.0-beta.4](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/tag/v3.0.0-beta.4)
+
+Em relação à beta 3, mudaram 2.738 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.
+
+- Reescrita de diálogos do professor e de Galcremie. A pergunta da coroa de flores agora deixa claro quem vai usar o acessório.
+- Revisão de reações dos Pokémon a fotos, roupas e presentes, de tutoriais, diários, revistas e entradas da Pokédex. A forma de Alcremie recebeu o nome “Forma de Gala”.
+- Tratamento dos espaços em torno de nomes e itens inseridos pelo jogo. O teste de regressão verifica o catálogo com as duas opções de golpes.
+- Inclusão de Chute Labareda na opção de golpes. O glossário passa de 36 para 37 entradas e de 217 para 218 campos.
+- Atualização do mod reconhecido no Recompia. O instalador valida a nova pasta, retira a anterior de mods e guarda uma cópia em backups-ptbr. A busca ignora essa pasta. Em caso de falha na troca, o instalador tenta restaurar a versão anterior.
+- Crédito da tela inicial com o nome de LucianoNeo, a identificação do fork DigoTK e o número da beta gerado na compilação.
+
+## [3.0.0-beta.3](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/tag/v3.0.0-beta.3)
+
+- O instalador passou a reconstruir os bancos de texto a partir da cópia do jogador.
+- Revisão de 50 campos de diálogos, fotos e trocas.
+- Pacote ZIP com instalador, leia-me e glossário com referências.
+
+## [3.0.0-beta.2](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/tag/v3.0.0-beta.2)
+
+- Nova opção para traduzir os nomes de 36 golpes e ações, com 217 campos afetados.
+- O modo de mod passou a permitir trocar a variante dos golpes.
+
+## [3.0.0-beta.1](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/tag/v3.0.0-beta.1)
+
+- Adaptação da base 2.6.1 para o jogo 3.0.0 e modo de mod separado do Recompia.
+- Textos de Natal, presentes, acessórios, fotos, missões e menus. Golpes mantidos em inglês.
