@@ -11,6 +11,7 @@ DYNAMIC = re.compile(
     r"cnt\w+|evcp\w*|noweating|rctbname|asnbname|shoppk|nlqueitem|pksrchtar|"
     r"blsspwkpk|cdirbname|collitem|crstlktar|curasnbname|getmptname|lastfrpk|"
     r"natdacsry|nhomestg|nlpairpk|nname|nnowpairpk|npkname|offeritem|pdcitem|"
+    r"illuminance|evcleftdnum|gevcleftdnum|collnum|moneyint|pkmetnum|pkrmetnum|usingp|"
     r"qtargetpk|relicitem|sizecmppk|srchtarhmst|stainchbld|storychspk|storyhintpk|"
     r"weightcmppk|wndhmownerpk|wowner|"
     r"ref\w+|dgt\d+|\$(?:\w*name\w*|\w*full\w*|tonepk|pkcry|etpkcry\w*))$"
@@ -23,15 +24,17 @@ RESIDUE = re.compile(
 )
 
 
-def display(text, plural=False, sample=False):
+def display(text, plural=False, sample=False, feminine=False):
     def replace(match):
         tag = match.group()[1:-1]
         kind = re.split(r"[;(]", tag, maxsplit=1)[0]
         if kind in SEPARATOR:
             return " "
-        if kind == "qty":
+        if kind in {"qty", "genqty"}:
             forms = tag.split("(", 1)[1][:-1].split(",")
-            return forms[-1 if plural else 0]
+            if kind == "genqty":
+                return forms[2 * int(plural) + int(feminine)]
+            return forms[int(plural)]
         if sample and kind == "acqpname":
             return "Lia"
         if sample and tag == "$spwfull(36)":
@@ -50,8 +53,13 @@ def display(text, plural=False, sample=False):
 def validate(catalog):
     issues = []
     for key, text in catalog.items():
-        for plural in (False, True) if "<qty;" in text else (False,):
-            line = display(text, plural)
+        variants = [(False, False)]
+        if "<qty;" in text or "<genqty;" in text:
+            variants.append((True, False))
+        if "<genqty;" in text:
+            variants.extend([(False, True), (True, True)])
+        for plural, feminine in variants:
+            line = display(text, plural, feminine=feminine)
             if re.search(r"[^\W\d_]§|§[^\W\d_]|[!?][^\W\d_]", line) or RESIDUE.search(line):
                 issues.append((key, line[:100]))
     if issues:
@@ -59,6 +67,16 @@ def validate(catalog):
     for key, text in catalog.items():
         if re.search(r"\w<\$keyicon\(\d+\)>|<\$keyicon\(\d+\)>\w", text):
             raise ValueError(f"Botão colado a uma palavra em {key}")
+    for key, text in catalog.items():
+        if re.search(r"<(?:gen)?qty;[^>]*\b(?:days?|points?|levels?)\b", text, re.I):
+            raise ValueError(f"Unidade em inglês em {key}")
+    for plural, suffix, unit, duration in [(False, "ponto", "nível restante", "dia restante"),
+                                           (True, "pontos", "níveis restantes", "dias restantes")]:
+        for key in ("2872:1:0", "2872:3:0"):
+            assert f"§ {suffix} de floração" in display(catalog[key], plural)
+        for key in ("4879:558:0", "4879:573:0"):
+            assert unit in display(catalog[key], plural)
+        assert duration in display(catalog["4879:175:0"], plural)
     walk = display(catalog["5455:32:0"])
     assert walk == "Incline ◆ para andar. Para correr, aperte ◆ ou mantenha ◆ pressionado."
     assert "desmaiar" in display(catalog["5455:94:0"])

@@ -2,6 +2,15 @@
 
 Este fork parte da [tradução e do instalador 2.6.1 de LucianoNeo](https://github.com/LucianoNeo/pokemon-pokopia-pt-br/releases/tag/v2.6.1). Pedro Freitas contribuiu para o catálogo original. DigoTK é colaborador do fork. A adaptação utiliza IA e está em fase de testes. O pacote exige uma cópia própria do jogo 3.0.0.
 
+## [3.0.0-beta.8](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/tag/v3.0.0-beta.8)
+
+Em relação à beta 7, mudaram 229 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.
+
+- Correções de dias e níveis restantes e da pontuação das flores de Snorlax. Os testes simulam singular, plural e as quatro combinações de gênero e número dos comandos que oferecem essas formas.
+- Revisão de diálogos sobre preparo de materiais, entregas, visitas, pedidos de ajuda e brincadeiras. Ajustes de pontuação junto a botões, nomes, itens e quebras de fala.
+- Reescrita dos registros da Equipe R e do desenvolvimento do Poké Life. A passagem sobre os prêmios do aplicativo volta a fazer sentido na transição entre as páginas.
+- O guia do GitHub agora exibe um único link para o histórico das versões.
+
 ## [3.0.0-beta.7](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/tag/v3.0.0-beta.7)
 
 Em relação à beta 6, mudaram 210 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.

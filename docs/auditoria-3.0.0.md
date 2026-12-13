@@ -59,6 +59,15 @@ Em relação à beta 6, mudaram 210 campos distintos. A contagem inclui ajustes 
 - Conferência das 45 entradas que usam a especialidade Transformar. As missões de Lapras, Machoke e Dragonite agora explicam em qual Pokémon o jogador deve se transformar.
 - Novos testes de leitura com nomes de dois jogadores, referências a Pokémon e o verbo inserido pelo jogo.
 
+## Revisão da beta 8
+
+Em relação à beta 7, mudaram 229 campos distintos. A contagem inclui ajustes de espaçamento, pontuação e quebras de linha.
+
+- Correções de dias e níveis restantes e da pontuação das flores de Snorlax. Os testes simulam singular, plural e as quatro combinações de gênero e número dos comandos que oferecem essas formas.
+- Revisão de diálogos sobre preparo de materiais, entregas, visitas, pedidos de ajuda e brincadeiras. Ajustes de pontuação junto a botões, nomes, itens e quebras de fala.
+- Reescrita dos registros da Equipe R e do desenvolvimento do Poké Life. A passagem sobre os prêmios do aplicativo volta a fazer sentido na transição entre as páginas.
+- O guia do GitHub agora exibe um único link para o histórico das versões.
+
 ## Integridade e limites
 
 - A reconstrução verificou os ponteiros e a descompactação dos bancos alterados. O teste de integração releu as 40.630 mudanças e comparou cada uma com o catálogo.
