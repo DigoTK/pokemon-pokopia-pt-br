@@ -1,95 +1,40 @@
-# Pokémon Pokopia — Tradução PT-BR
+# Pokémon Pokopia em português brasileiro
 
-## Sobre o projeto
+## Beta 3.0.0 para o jogo 3.0.0
 
-Tradução comunitária não oficial de **Pokémon Pokopia** para português brasileiro, por **LucianoNeo**, feita com auxílio de inteligência artificial e revisão manual. Esta versão é destinada ao jogo **2.0.1 e 2.0.1a**. Os nomes dos golpes permanecem em inglês por escolha do projeto.
+Adaptação comunitária e não oficial da [tradução v2.6.1 de LucianoNeo](https://github.com/LucianoNeo/pokemon-pokopia-pt-br/releases/tag/v2.6.1). Para o jogo **2.0.1 ou 2.0.1a**, use aquela versão.
 
-**Versão do mod: 2.6.1**
+Esta beta inclui os textos do evento de Natal, trocas de presentes, acessórios, fotos, itens e menus da atualização. O catálogo usa a localização em inglês. A tradução das novas falas teve auxílio de tradução automática local e revisão parcial. Ainda pode haver trechos literais, concordância inadequada e quebras de linha fora de lugar. Os nomes de Pokémon e golpes seguem o padrão do projeto original.
 
-| Versão do jogo | Update | Cobertura de localização |
-| --- | --- | --- |
-| **2.0.1 / 2.0.1a** | `655360` | **100% do conteúdo localizável catalogado** |
+## Créditos
 
-⭐ Antes de baixar, dê uma estrela no [repositório](https://github.com/LucianoNeo/pokemon-pokopia-pt-br) para apoiar o projeto.
+- [LucianoNeo](https://github.com/LucianoNeo/pokemon-pokopia-pt-br) criou o projeto original, a tradução e o instalador usados como base.
+- [Pedro Freitas (p-freitas)](https://github.com/p-freitas) contribuiu para o [catálogo textual 2.0.1](https://github.com/LucianoNeo/pokemon-pokopia-pt-br/commit/d536adc).
+- [DigoTK](https://github.com/DigoTK) mantém este fork para a versão 3.0.0, com auxílio de IA.
+- O modo de instalação separado usa o [formato de mod de dados do Modtopia](https://github.com/Dittobyte/modtopia/blob/main/docs/guides/assets.md).
 
-## Download
+## Instalar como mod do Recompia
 
-[**Baixar a tradução PT-BR v2.6.1 — jogo 2.0.1/2.0.1a (ZIP com instalador)**](https://github.com/LucianoNeo/pokemon-pokopia-pt-br/releases/download/v2.6.1/Pokemon-Pokopia-PT-BR-v2.6.1.zip)
+[Baixar o instalador da beta 3.0.0 para Windows](https://github.com/DigoTK/pokemon-pokopia-pt-br/releases/download/v3.0.0-beta.1/Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.1.exe)
 
-## Consultar e editar textos
 
-O repositório inclui um editor local para visualizar, comparar com o RomFS original, pesquisar e alterar textos dos arquivos `LD_C0_R.BIN` / `LI_C0_R.IDX`, com backup automático ao salvar. Para iniciar no Windows, execute [`tools/text-editor/Iniciar_Editor.bat`](tools/text-editor/Iniciar_Editor.bat); consulte o [guia do editor](tools/text-editor/README.md).
+1. Abra o jogo 3.0.0 uma vez para que o Recompia extraia os arquivos. Feche o jogo e o launcher.
+2. Execute **Pokemon-Pokopia-PT-BR-Installer-v3.0.0-beta.1.exe**. A tradução já está no executável e funciona offline.
+3. Clique em **Instalar como mod do Recompia**. Selecione a pasta que contém `Recompia.exe`.
+4. Confira o destino `mods/pokopia_ptbr`, clique em **Aplicar tradução** e confirme.
+5. Abra a aba **Mods** do Recompia e confira se **Pokopia PT-BR** está ativo. Use o idioma **inglês** e reinicie o jogo. Se houver mais de um mod de tradução, deixe apenas um ativo.
 
-## Conteúdo traduzido
+O instalador lê o caminho configurado no `pkp.ini` e verifica os quatro arquivos pelo SHA-256. O mod é gerado localmente com os arquivos da sua cópia do jogo. Ele preserva o RomFS, o NUP, os saves, os outros mods e a lista de ativação do launcher. Se já houver uma instalação direta da tradução, restaure os originais antes de usar este modo.
 
-| Versão do jogo | Entradas textuais traduzidas | Imagens/texturas traduzidas |
-| --- | ---: | ---: |
-| **2.0.1 / 2.0.1a** | **35.533** | **40** |
+Para desativar, desmarque **Pokopia PT-BR** na aba **Mods**. Para remover, feche o jogo e mova apenas `mods/pokopia_ptbr` para fora da pasta de mods.
 
-A cobertura de 100% se refere ao catálogo textual e às imagens identificados para localização no mod. A contagem textual inclui repetições e variantes; exclui campos apenas de pontuação e adaptações de unidades de medida. Nomes oficiais de Pokémon e de golpes permanecem como no jogo.
+## Outros formatos
 
-## Estrutura do pacote
+- **Pasta RomFS** — a instalação direta substitui quatro arquivos e cria backup em `%LOCALAPPDATA%\PokemonPokopiaPTBR\backups`. Para restaurar, feche o jogo, confira o destino em `backup-manifest.json` e copie de volta o par C0 e a subpasta `motor_asset_re` desse backup. Não copie a pasta `2.0.1` sobre o jogo 3.0.0.
 
-O ZIP contém somente a pasta da versão compatível:
+- **NUP** — escolha **Selecionar NSP/NUP** e salve a cópia traduzida em outro arquivo. Reserve espaço para uma cópia completa do jogo e para arquivos temporários. O NUP original é preservado.
+- **NSP** — o arquivo não é alterado. Para gerar o mod LayeredFS, selecione também um RomFS original extraído da versão 3.0.0 e a pasta `load` do perfil do Eglantine. O instalador não consegue verificar o título de um NSP criptografado. Use o NSP correto e confira o perfil antes de confirmar.
 
-```text
-README.md
-Pokemon-Pokopia-PT-BR-Installer-v2.6.1.exe
-2.0.1/
-└── romfs/
-    ├── LD_C0_R.BIN
-    ├── LI_C0_R.IDX
-    └── motor_asset_re/
-        └── KIDS_PLATFORM_OUNCE/
-            ├── root.rdb
-            └── 0x4b13d561.fdata
-```
+## Desenvolvimento
 
-## Imagens de exemplo
-
-![Coleção de carimbos em português](docs/previews/v0.0.6/colecao-carimbos.png)
-
-![Culinária em português](docs/previews/v0.0.6/culinaria.png)
-
-![Desafios diários em português](docs/previews/v0.0.6/desafios-diarios.png)
-
-![Inventário e banco de tronco em português](docs/previews/v0.0.6/inventario-banco-tronco.png)
-
-## Instalação
-
-### Instalação automática
-
-1. Extraia o ZIP para uma pasta.
-2. Execute `Pokemon-Pokopia-PT-BR-Installer-v2.6.1.exe`.
-3. Escolha uma pasta do jogo/update/`romfs` ou selecione um arquivo `.nsp`/`.nup`.
-4. Feche o jogo antes de aplicar a tradução. O emulador pode continuar aberto se o jogo não estiver rodando. O instalador guarda os arquivos substituídos em `%LOCALAPPDATA%\PokemonPokopiaPTBR\backups`.
-
-#### Usar um NSP no Eglantine
-
-O instalador não modifica o NSP, pois os arquivos internos são criptografados. Ele instala os arquivos da tradução como mod LayeredFS no perfil do Eglantine. Selecione o NSP no instalador e, quando ele pedir uma pasta do emulador, localize a pasta `load` assim:
-
-1. Abra a mesma cópia do Eglantine que você usa para iniciar Pokémon Pokopia.
-2. No menu do emulador, clique em **File → Open Eglantine Folders → Mod Folder**. O Explorador abrirá a pasta `load` correta para esse perfil.
-3. Volte ao instalador e selecione essa pasta `load`.
-4. A tradução ficará em `load\0400A3A01EE4C000\romfs`. Inicie o jogo usando essa mesma cópia/perfil do Eglantine.
-
-Se preferir localizar a pasta manualmente, clique com o botão direito no atalho do Eglantine, escolha **Abrir local do arquivo** e confira se existe uma pasta `user` ao lado de `eglantine.exe`:
-
-- Se existir, o caminho do mod é `<pasta do Eglantine>\user\load\0400A3A01EE4C000\romfs`.
-- Se não existir, o perfil costuma estar em `%APPDATA%\eden\load\0400A3A01EE4C000\romfs`. Pressione **Win + R**, digite `%APPDATA%\eden\load` e pressione Enter.
-
-Se houver mais de uma instalação do Eglantine, abra **Mod Folder** no emulador usado para jogar. Cada cópia pode apontar para um perfil diferente.
-
-Para um arquivo `.nup`, o instalador cria uma cópia traduzida e preserva o NUP original.
-
-### Instalação manual
-
-1. Feche o jogo. O emulador pode continuar aberto se o jogo não estiver rodando.
-2. Faça backup dos arquivos correspondentes no RomFS do update **655360**.
-3. Copie o conteúdo de `2.0.1/romfs` para a pasta `romfs` do update, substituindo os arquivos correspondentes. A pasta `2.0.1` organiza o ZIP e não deve ser copiada para dentro do RomFS.
-4. Mantenha juntos os arquivos `LD_C0_R.BIN` e `LI_C0_R.IDX`, além dos dois arquivos em `motor_asset_re/KIDS_PLATFORM_OUNCE`.
-5. Mantenha o idioma do jogo em **inglês** para carregar os textos traduzidos e inicie o jogo novamente.
-
-Para desinstalar, remova o mod ou, se fez a substituição manual, restaure os backups originais.
-
-\n
+A [auditoria da versão 3.0.0](docs/auditoria-3.0.0.md) descreve a cobertura e os limites da revisão. Consulte as [instruções de compilação e teste](tools/installer/README.md) e o [editor de textos](tools/text-editor/README.md). O arquivo [pt-BR.json](3.0.0/pt-BR.json) contém as alterações por banco, linha e coluna. Para comparar a tradução no editor, use uma cópia instalada e o backup original da mesma versão.

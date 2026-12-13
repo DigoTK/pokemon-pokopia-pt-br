@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import configparser
 import hashlib
 import json
 import os
@@ -9,7 +10,7 @@ import struct
 import sys
 import tempfile
 import threading
-import urllib.request
+import zstandard
 import zipfile
 from contextlib import contextmanager
 from datetime import datetime
@@ -19,30 +20,27 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 
-APP_VERSION = "2.6.1"
+APP_VERSION = "3.0.0-beta.1"
 GAME_TITLE_ID = 0x0400A3A01EE4C000
 GAME_TITLE_ID_HEX = f"{GAME_TITLE_ID:016X}"
-NUP_UPDATE_VERSION = 655360
-PACKAGE_NAME = "Pokemon-Pokopia-PT-BR-v2.6.1.zip"
-PACKAGE_URL = (
-    "https://github.com/LucianoNeo/pokemon-pokopia-pt-br/releases/download/"
-    "v2.6.1/Pokemon-Pokopia-PT-BR-v2.6.1.zip"
-)
+GAME_VERSION = "3.0.0"
+PATCH = Path(__file__).with_name("ptbr.zip")
+ASSETS = "motor_asset_re/KIDS_PLATFORM_OUNCE/"
+ROMFS_FILES = ("LD_C0_R.BIN", "LI_C0_R.IDX", ASSETS + "root.rdb", ASSETS + "0x4b13d561.fdata")
 
-ROMFS_FILES = (
-    "LD_C0_R.BIN",
-    "LI_C0_R.IDX",
-    "motor_asset_re/KIDS_PLATFORM_OUNCE/root.rdb",
-    "motor_asset_re/KIDS_PLATFORM_OUNCE/0x4b13d561.fdata",
-)
 
-# The index and asset sizes distinguish the two supported game updates.
-VERSIONS = {
-    "2.0.1": {
-        "update_id": "655360",
-        "nup_version": NUP_UPDATE_VERSION,
-    },
-}
+def manifest():
+    with zipfile.ZipFile(PATCH) as patch:
+        return json.loads(patch.read("manifest.json"))
+
+
+def identify(hashes):
+    files = manifest()
+    for state in ("original", "translated"):
+        if all(hashes[name] == files[name][state] for name in ROMFS_FILES):
+            return state
+    return None
+
 
 NUP_MAGIC = b"NUP\x01"
 NUP_TOC_MAGIC = b"TOC\x01"
@@ -207,39 +205,21 @@ def nup_file_index(layout: dict, package: dict, relative: str) -> int:
 
 
 def inspect_nup(path: Path, layout: dict | None = None) -> dict:
-    """Recognize the supported Pokopia update package inside an NUP container."""
+    """Prefer an explicit update. Merged Recompia dumps have only a base and DLC."""
     layout = layout or read_nup_layout(path)
-    candidates = []
-    observed_versions = []
-    for package in layout["packages"]:
-        if package["title_id"] != GAME_TITLE_ID or package["kind"] != NUP_KIND_UPDATE:
-            continue
-        indexes = {}
-        try:
-            for relative in ROMFS_FILES:
-                indexes[relative] = nup_file_index(layout, package, relative)
-        except ValueError:
-            continue
-        if package["version"] == NUP_UPDATE_VERSION:
-            candidates.append((package, indexes))
-        else:
-            observed_versions.append(package["version"])
+    game = [p for p in layout["packages"] if p["title_id"] == GAME_TITLE_ID]
+    candidates = [p for p in game if p["kind"] == NUP_KIND_UPDATE]
+    if not candidates:
+        candidates = [p for p in game if p["kind"] == 0]
     if len(candidates) != 1:
-        if not candidates and observed_versions:
-            versions = ", ".join(str(value) for value in observed_versions)
-            raise ValueError(
-                "Encontrei os arquivos de Pokopia no NUP, mas a versão do update "
-                f"não é a 2.0.1 (update 655360). Versões encontradas: {versions}."
-            )
-        if len(candidates) > 1:
-            raise ValueError("O NUP contém mais de um update 2.0.1 compatível.")
-        raise ValueError(
-            "O NUP não contém o update de Pokémon Pokopia 2.0.1 "
-            "(título 0400A3A01EE4C000, update 655360)."
-        )
-    package, indexes = candidates[0]
+        raise ValueError("Não encontrei um pacote único de Pokémon Pokopia no NUP.")
+    package = candidates[0]
+    indexes = {name: nup_file_index(layout, package, name) for name in ROMFS_FILES}
+    state = identify({name: layout["files"][i]["sha256"].hex() for name, i in indexes.items()})
+    if not state:
+        raise ValueError("Os textos deste NUP não correspondem ao jogo 3.0.0. Use o original.")
     return {
-        "mode": "nup", "version": "2.0.1", "path": path.resolve(),
+        "mode": "nup", "version": GAME_VERSION, "path": path.resolve(), "state": state,
         "nup_package_index": package["index"], "nup_file_indexes": indexes,
     }
 
@@ -275,7 +255,7 @@ def inspect_nsp(path: Path) -> dict:
                 has_nca = True
         if not has_nca:
             raise ValueError("O NSP não contém arquivos NCA.")
-    return {"mode": "nsp_mod", "version": "2.0.1", "path": path.resolve()}
+    return {"mode": "nsp_mod", "version": "3.0.0", "path": path.resolve()}
 
 IGNORED_DIRS = {
     ".git",
@@ -286,24 +266,90 @@ IGNORED_DIRS = {
     "screenshots",
     "logs",
     "log",
+    "mods",
     "backup",
     "backups",
 }
 
 
 def inspect_romfs(path: Path) -> dict | None:
-    """Return a supported version when all expected RomFS filenames exist."""
-    paths = {relative: path / Path(relative) for relative in ROMFS_FILES}
-    if not all(candidate.is_file() for candidate in paths.values()):
+    if not all((path / name).is_file() for name in ROMFS_FILES):
         return None
-
-    for version, signature in VERSIONS.items():
-        return {
-            "version": version,
-            "update_id": signature["update_id"],
-            "path": path.resolve(),
-        }
+    state = identify({name: Installer._file_sha256(path / name).hex() for name in ROMFS_FILES})
+    if state:
+        return {"version": GAME_VERSION, "path": path.resolve(), "state": state}
     return None
+
+
+MOD_ID = "pokopia_ptbr"
+MOD_INFO = f"""id = "{MOD_ID}"
+name = "Pokopia PT-BR"
+version = "{APP_VERSION}"
+authors = ["LucianoNeo", "Pedro Freitas (p-freitas)", "DigoTK"]
+description = "Português brasileiro para Pokopia 3.0.0. Selecione inglês no jogo. Tradução original de LucianoNeo com contribuição de Pedro Freitas. Adaptação de DigoTK."
+game = ["3.0.0"]
+affects = "visual"
+data = "romfs"
+"""
+
+
+def recompia_root(selected: Path):
+    for folder in (selected, *selected.parents):
+        if (folder / "Recompia.exe").is_file():
+            return folder
+    return None
+
+
+def inspect_recompia(selected: Path):
+    root = recompia_root(selected.resolve())
+    if not root:
+        raise ValueError("Selecione a pasta que contém Recompia.exe.")
+    config = configparser.ConfigParser(interpolation=None, strict=False)
+    config.read(root / "pkp.ini", encoding="utf-8-sig")
+    configured = config.get("fs", "romfs", fallback="").strip().strip('"')
+    if configured:
+        candidates = [root / configured]
+    else:
+        candidates = [root / "nup_dump/base/romfs", root / "base/romfs"]
+    for source in candidates:
+        info = inspect_romfs(source)
+        if info and info["state"] == "original":
+            dest = root / "mods" / MOD_ID / "romfs"
+            if dest.resolve() != dest or source.resolve().is_relative_to(dest.parent):
+                raise ValueError("Destino de mod inválido ou redirecionado.")
+            return dict(info, mode="recompia", romfs_path=dest)
+    raise ValueError(
+        "Não encontrei o RomFS original 3.0.0 do Recompia. Faça a configuração "
+        "do jogo no launcher ou restaure o backup original antes de instalar o mod."
+    )
+
+
+def install_recompia(archive, target):
+    """Publish a complete data mod in a new directory. Never write to the source."""
+    dest = target["romfs_path"].parent
+    if dest.resolve() != dest or dest.name != MOD_ID or dest.parent.name != "mods":
+        raise ValueError("A pasta do mod foi redirecionada.")
+    if dest.exists():
+        metadata = dest / "mod.toml"
+        if (metadata.is_file() and metadata.read_text(encoding="utf-8") == MOD_INFO
+                and (inspect_romfs(dest / "romfs") or {}).get("state") == "translated"):
+            return None
+        raise FileExistsError(
+            f"Já existe uma pasta diferente em {dest}. Mova-a para fora de mods antes de continuar."
+        )
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".ptbr-", dir=dest.parent.parent) as tmp:
+        staging = Path(tmp) / MOD_ID
+        for name in ROMFS_FILES:
+            output = staging / "romfs" / name
+            output.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(f"{GAME_VERSION}/romfs/{name}") as src, output.open("xb") as dst:
+                shutil.copyfileobj(src, dst, 1024 * 1024)
+        (staging / "mod.toml").write_text(MOD_INFO, encoding="utf-8")
+        if (inspect_romfs(staging / "romfs") or {}).get("state") != "translated":
+            raise ValueError("A validação dos arquivos do mod falhou.")
+        staging.rename(dest)
+    return dest
 
 
 def find_romfs(selected: Path) -> list[dict]:
@@ -338,7 +384,7 @@ def find_romfs(selected: Path) -> list[dict]:
             )
         ]
 
-        # Most emulator installs store the four files in an explicitly named romfs.
+        # Most emulator installs store the files in an explicitly named romfs.
         if "romfs" in {name.casefold() for name in dirs}:
             romfs_name = next(name for name in dirs if name.casefold() == "romfs")
             add_candidate(current_path / romfs_name)
@@ -347,23 +393,8 @@ def find_romfs(selected: Path) -> list[dict]:
     return sorted(found.values(), key=lambda item: (item["version"], str(item["path"]).casefold()))
 
 
-def app_directory() -> Path:
-    if getattr(sys, "frozen", False):
-        return Path(sys.executable).resolve().parent
-    return Path(__file__).resolve().parents[2]
-
-
-def package_locations() -> tuple[Path, Path]:
-    app_dir = app_directory()
-    local_app_data = Path(
-        os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")
-    )
-    cache = local_app_data / "PokemonPokopiaPTBR" / "packages" / APP_VERSION
-    return app_dir / PACKAGE_NAME, cache / PACKAGE_NAME
-
-
 class FolderPackage:
-    """Read translation members from version folders beside the installer."""
+    """Read translation members from version folders in the temporary staging directory."""
 
     def __init__(self, root: Path) -> None:
         self.root = root.resolve()
@@ -390,50 +421,50 @@ class FolderPackage:
         return self._member_path(member).open("rb")
 
 
-def is_valid_bundled_package(root: Path) -> bool:
-    """Accept a bundled payload when its expected files are present."""
-    found_version = False
-    for version in VERSIONS:
-        romfs = root / version / "romfs"
-        if not romfs.exists():
-            continue
-        found_version = True
-        if not all((romfs / Path(relative)).is_file() for relative in ROMFS_FILES):
-            return False
-    return found_version
-
-
-def is_valid_zip_package(path: Path) -> bool:
-    """Verify that the ZIP contains each expected payload file exactly once."""
-    try:
-        with zipfile.ZipFile(path) as archive:
-            names = archive.namelist()
-            for version in VERSIONS:
-                for relative in ROMFS_FILES:
-                    member = f"{version}/romfs/{relative}"
-                    if names.count(member) != 1:
-                        return False
-                    if archive.getinfo(member).file_size <= 0:
-                        return False
-    except (OSError, ValueError, zipfile.BadZipFile, KeyError, RuntimeError, EOFError):
-        return False
-    return True
+def read_original(target, name):
+    if target.get("mode") != "nup":
+        return (Path(target.get("source_romfs", target["path"])) / name).read_bytes()
+    layout = read_nup_layout(target["path"])
+    current = inspect_nup(target["path"], layout)
+    entry = layout["files"][current["nup_file_indexes"][name]]
+    if entry["size"] != manifest()[name]["size"] or entry["extent_size"] > entry["size"] * 2:
+        raise ValueError(f"Tamanho incorreto no NUP para {name}.")
+    with target["path"].open("rb") as source:
+        source.seek(entry["extent_offset"])
+        data = source.read(entry["extent_size"])
+    if entry["codec"] == 1:
+        data = zstandard.ZstdDecompressor().decompress(data, max_output_size=entry["size"])
+    return data
 
 
 @contextmanager
-def open_package(package: Path | FolderPackage):
-    if isinstance(package, FolderPackage):
-        yield package
-    else:
-        with zipfile.ZipFile(package, "r") as archive:
-            yield archive
+def prepare_package(target):
+    """Build only the changed files from the user's own verified game data."""
+    files = manifest()
+    with tempfile.TemporaryDirectory(prefix="pokopia-ptbr-") as temp, zipfile.ZipFile(PATCH) as patch:
+        folder = Path(temp) / GAME_VERSION / "romfs"
+        folder.mkdir(parents=True)
+        for name in ROMFS_FILES:
+            data = bytearray(read_original(target, name))
+            info = files[name]
+            if hashlib.sha256(data).hexdigest() != info["original"]:
+                raise ValueError(f"Use uma cópia original do jogo 3.0.0. Arquivo incompatível: {name}")
+            for offset, member in info["writes"]:
+                block = patch.read(member)
+                data[offset:offset + len(block)] = block
+            if hashlib.sha256(data).hexdigest() != info["translated"]:
+                raise ValueError(f"Falha na validação da tradução de {name}.")
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_bytes(data)
+            del data
+        yield FolderPackage(Path(temp))
 
 
 class Installer:
     def __init__(self) -> None:
         self.root = tk.Tk()
         self.root.title(f"Instalador Pokémon Pokopia PT-BR {APP_VERSION}")
-        self.root.geometry("840x590")
+        self.root.geometry("860x620")
         self.root.minsize(760, 520)
         self.root.protocol("WM_DELETE_WINDOW", self.close)
 
@@ -451,14 +482,14 @@ class Installer:
 
         ttk.Label(
             frame,
-            text="Instalar tradução PT-BR",
+            text="Pokémon Pokopia 3.0.0  •  Tradução PT-BR",
             font=("Segoe UI", 18, "bold"),
         ).pack(anchor="w")
         ttk.Label(
             frame,
             text=(
-                "Escolha uma pasta do jogo/update ou um arquivo NSP/NUP. "
-                "O instalador reconhece a tradução da versão 2.0.1."
+                "Tradução original de LucianoNeo, com contribuição de Pedro Freitas. Adaptação de DigoTK.\n"
+                "Para manter o jogo intacto, escolha o mod e selecione a pasta que contém Recompia.exe."
             ),
             wraplength=770,
             justify="left",
@@ -466,8 +497,13 @@ class Installer:
 
         choose_row = ttk.Frame(frame)
         choose_row.pack(fill="x")
+        self.mod_button = ttk.Button(
+            choose_row, text="Instalar como mod do Recompia…",
+            command=lambda: self.choose_folder(as_mod=True),
+        )
+        self.mod_button.pack(side="left", padx=(0, 8))
         self.choose_button = ttk.Button(
-            choose_row, text="Selecionar pasta…", command=self.choose_folder
+            choose_row, text="Pasta RomFS…", command=self.choose_folder
         )
         self.choose_button.pack(side="left")
         self.choose_package_button = ttk.Button(
@@ -477,7 +513,7 @@ class Installer:
         )
         self.choose_package_button.pack(side="left", padx=(8, 0))
         self.selected_path_label = ttk.Label(
-            choose_row, text="Nenhuma pasta ou arquivo selecionado", wraplength=420
+            choose_row, text="Nenhuma pasta ou arquivo selecionado", wraplength=285
         )
         self.selected_path_label.pack(side="left", padx=(12, 0), fill="x", expand=True)
 
@@ -508,7 +544,7 @@ class Installer:
         footer.pack(fill="x")
         ttk.Label(
             footer,
-            text="Arquivos substituídos são guardados em AppData. NSP e NUP originais são preservados.",
+            text="O mod do Recompia preserva os originais. A instalação direta em RomFS cria um backup.",
             wraplength=490,
         ).pack(side="left", fill="x", expand=True)
         self.install_button = ttk.Button(
@@ -531,9 +567,9 @@ class Installer:
             return
         self.root.destroy()
 
-    def choose_folder(self) -> None:
+    def choose_folder(self, as_mod=False) -> None:
         folder = filedialog.askdirectory(
-            title="Selecione a pasta do jogo, do update ou de romfs",
+            title="Selecione a pasta do Recompia" if as_mod else "Selecione o RomFS",
             mustexist=True,
             parent=self.root,
         )
@@ -542,12 +578,13 @@ class Installer:
 
         self.selected_path_label.configure(text=folder)
         self.status_label.configure(text="Verificando a versão e os arquivos…")
+        self.mod_button.configure(state="disabled")
         self.choose_button.configure(state="disabled")
         self.choose_package_button.configure(state="disabled")
         self.install_button.configure(state="disabled")
         self.clear_candidates()
         threading.Thread(
-            target=self.detect_worker, args=(Path(folder),), daemon=True
+            target=self.detect_worker, args=(Path(folder), as_mod), daemon=True
         ).start()
 
     def choose_package_file(self) -> None:
@@ -566,6 +603,7 @@ class Installer:
 
         self.selected_path_label.configure(text=filename)
         self.status_label.configure(text="Verificando o arquivo selecionado…")
+        self.mod_button.configure(state="disabled")
         self.choose_button.configure(state="disabled")
         self.choose_package_button.configure(state="disabled")
         self.install_button.configure(state="disabled")
@@ -574,9 +612,11 @@ class Installer:
             target=self.detect_worker, args=(Path(filename),), daemon=True
         ).start()
 
-    def detect_worker(self, folder: Path) -> None:
+    def detect_worker(self, folder: Path, as_mod=False) -> None:
         try:
-            if folder.is_file():
+            if as_mod or (folder.is_dir() and (folder / "Recompia.exe").is_file()):
+                results = [inspect_recompia(folder)]
+            elif folder.is_file():
                 suffix = folder.suffix.casefold()
                 if suffix == ".nup":
                     results = [inspect_nup(folder)]
@@ -598,6 +638,7 @@ class Installer:
     def display_candidates(self, results: list[dict]) -> None:
         self.candidates = results
         self.clear_candidates()
+        self.mod_button.configure(state="normal")
         self.choose_button.configure(state="normal")
         self.choose_package_button.configure(state="normal")
 
@@ -605,13 +646,13 @@ class Installer:
             self.status_label.configure(
                 text=(
                     "Não encontrei um update compatível. Selecione a pasta romfs "
-                    "ou a pasta do update que contenha LD_C0_R.BIN, LI_C0_R.IDX "
-                    "e os arquivos motor_asset_re, ou escolha um arquivo .NSP/.NUP."
+                    "original de Pokopia 3.0.0 com os arquivos de texto e motor_asset_re"
+                    ", ou escolha um arquivo .NSP/.NUP."
                 )
             )
             ttk.Label(
                 self.list_frame,
-                text="Nenhuma instalação compatível com a tradução 2.0.1 foi reconhecida.",
+                text="Nenhuma instalação compatível com a tradução 3.0.0 foi reconhecida.",
                 wraplength=660,
                 justify="left",
             ).pack(anchor="w")
@@ -619,14 +660,16 @@ class Installer:
 
         if len(results) == 1:
             candidate = results[0]
-            if candidate.get("mode") == "nsp_mod":
+            if candidate.get("mode") == "recompia":
+                status = "Mod do Recompia selecionado. Os arquivos do jogo serão apenas lidos."
+            elif candidate.get("mode") == "nsp_mod":
                 status = (
                     "NSP reconhecido. O instalador criará um mod LayeredFS para "
-                    "Pokopia 2.0.1; a versão interna do NSP criptografado não pode "
+                    "Pokopia 3.0.0; a versão interna do NSP criptografado não pode "
                     "ser lida aqui."
                 )
             elif candidate.get("mode") == "nup":
-                status = "Pokémon Pokopia 2.0.1 reconhecido dentro do NUP."
+                status = "Pokémon Pokopia 3.0.0 reconhecido dentro do NUP."
             else:
                 status = f"Versão identificada: {candidate['version']}."
             self.status_label.configure(text=status)
@@ -644,14 +687,17 @@ class Installer:
             var = tk.BooleanVar(value=(len(results) == 1))
             row = ttk.Frame(self.list_frame)
             row.pack(fill="x", pady=3)
-            if candidate.get("mode") == "nup":
-                description = f"Pokémon Pokopia {version} — arquivo NUP (update 655360)"
+            if candidate.get("mode") == "recompia":
+                description = "Pokopia PT-BR — mod do Recompia (Modtopia)"
+                path = candidate["romfs_path"].parent
+            elif candidate.get("mode") == "nup":
+                description = f"Pokémon Pokopia {version} — arquivo NUP"
             elif candidate.get("mode") == "nsp_mod":
                 description = f"Pokémon Pokopia {version} — NSP; instalação como mod LayeredFS"
             else:
                 description = (
                     f"Pokémon Pokopia {version} "
-                    f"(update {candidate['update_id']})"
+                    f"— {'já traduzido' if candidate['state'] == 'translated' else 'original'}"
                 )
             check = ttk.Checkbutton(
                 row,
@@ -724,11 +770,18 @@ class Installer:
                     "Instalação de NSP como mod",
                     "O NSP contém arquivos NCA criptografados e permanecerá intacto. "
                     "A tradução será instalada como mod LayeredFS do Eglantine para "
-                    "Pokémon Pokopia 2.0.1.\n\n"
-                    "Continuar e escolher a pasta user do Eglantine?",
+                    "Pokémon Pokopia 3.0.0.\n\n"
+                    "Selecione primeiro o RomFS original 3.0.0 e depois a pasta user do Eglantine. Continuar?",
                     parent=self.root,
                 ):
                     return
+                source = filedialog.askdirectory(
+                    title="Selecione o RomFS original 3.0.0 para gerar a tradução",
+                    mustexist=True, parent=self.root,
+                )
+                if not source:
+                    return
+                item["source_romfs"] = Path(source)
                 user_folder = filedialog.askdirectory(
                     title="Selecione a pasta user do Eglantine (ou a pasta load)",
                     mustexist=True,
@@ -751,7 +804,9 @@ class Installer:
             f"• {item['version']}: {item.get('output_path', item.get('romfs_path', item['path']))}"
             for item in selected
         )
-        if any(item.get("mode") == "nup" for item in selected):
+        if any(item.get("mode") == "recompia" for item in selected):
+            intro = "Vou instalar um mod separado. Nenhum arquivo do jogo será substituído.\n\n"
+        elif any(item.get("mode") == "nup" for item in selected):
             intro = (
                 "Vou criar uma cópia NUP traduzida e manter o arquivo original intacto:\n\n"
             )
@@ -774,6 +829,7 @@ class Installer:
             return
 
         self.busy = True
+        self.mod_button.configure(state="disabled")
         self.choose_button.configure(state="disabled")
         self.choose_package_button.configure(state="disabled")
         self.install_button.configure(state="disabled")
@@ -785,105 +841,48 @@ class Installer:
 
     def install_worker(self, targets: list[dict]) -> None:
         outcomes: list[dict] = []
-        try:
-            package = self.ensure_package()
-            with open_package(package) as archive:
-                for target in targets:
-                    try:
-                        output = None
-                        if target.get("mode") == "nup":
+        for target in targets:
+            try:
+                output = backup = None
+                if target.get("state") != "translated":
+                    self.events.put(("status", "Validando e traduzindo os arquivos locais…"))
+                    with prepare_package(target) as archive:
+                        if target.get("mode") == "recompia":
+                            output = install_recompia(archive, target)
+                        elif target.get("mode") == "nup":
                             output = self.apply_nup_patch(archive, target)
-                            backup = None
                         elif target.get("mode") == "nsp_mod":
                             backup = self.apply_layeredfs(archive, target)
                         else:
                             backup = self.apply_patch(archive, target)
-                        outcomes.append(
-                            {
-                                "version": target["version"],
-                                "path": str(target["path"]),
-                                "mode": target.get("mode", "folder"),
-                                "romfs_path": str(target.get("romfs_path", "")),
-                                "output": str(output) if output else None,
-                                "backup": str(backup) if backup else None,
-                                "already_installed": backup is None and output is None,
-                                "error": None,
-                            }
-                        )
-                    except Exception as exc:
-                        outcomes.append(
-                            {
-                                "version": target["version"],
-                                "path": str(target["path"]),
-                                "mode": target.get("mode", "folder"),
-                                "romfs_path": str(target.get("romfs_path", "")),
-                                "output": None,
-                                "backup": None,
-                                "already_installed": False,
-                                "error": str(exc),
-                            }
-                        )
-            self.events.put(("complete", outcomes))
-        except Exception as exc:
-            self.events.put(("fatal_error", str(exc)))
-
-    def ensure_package(self) -> Path | FolderPackage:
-        bundled_root = app_directory()
-        if is_valid_bundled_package(bundled_root):
-            self.events.put(
-                ("status", "Usando os arquivos de tradução incluídos no ZIP…")
-            )
-            return FolderPackage(bundled_root)
-
-        adjacent, cached = package_locations()
-        for candidate in (adjacent, cached):
-            if candidate.is_file():
-                self.events.put(("status", "Verificando o pacote de tradução…"))
-                if is_valid_zip_package(candidate):
-                    return candidate
-                if candidate == cached:
-                    try:
-                        candidate.unlink()
-                    except OSError:
-                        pass
-
-        cached.parent.mkdir(parents=True, exist_ok=True)
-        partial = cached.with_suffix(cached.suffix + ".part")
-        request = urllib.request.Request(
-            PACKAGE_URL,
-            headers={"User-Agent": f"Pokopia-PTBR-Installer/{APP_VERSION}"},
-        )
-        try:
-            self.events.put(("status", "Baixando o pacote de tradução…"))
-            with urllib.request.urlopen(request, timeout=60) as response:
-                total = int(response.headers.get("Content-Length", "0") or "0")
-                downloaded = 0
-                with partial.open("wb") as output:
-                    while True:
-                        block = response.read(1024 * 1024)
-                        if not block:
-                            break
-                        output.write(block)
-                        downloaded += len(block)
-                        percent = int(downloaded * 100 / total) if total else 0
-                        self.events.put(
-                            ("progress", percent, downloaded, total)
-                        )
-            if not is_valid_zip_package(partial):
-                raise ValueError(
-                    "O pacote baixado não contém todos os arquivos esperados."
+                outcomes.append(
+                    {
+                        "version": target["version"],
+                        "path": str(target["path"]),
+                        "mode": target.get("mode", "folder"),
+                        "romfs_path": str(target.get("romfs_path", "")),
+                        "output": str(output) if output else None,
+                        "backup": str(backup) if backup else None,
+                        "already_installed": backup is None and output is None,
+                        "error": None,
+                    }
                 )
-            os.replace(partial, cached)
-            self.events.put(("progress", 100, cached.stat().st_size, cached.stat().st_size))
-            return cached
-        except Exception:
-            try:
-                partial.unlink(missing_ok=True)
-            except OSError:
-                pass
-            raise
+            except Exception as exc:
+                outcomes.append(
+                    {
+                        "version": target["version"],
+                        "path": str(target["path"]),
+                        "mode": target.get("mode", "folder"),
+                        "romfs_path": str(target.get("romfs_path", "")),
+                        "output": None,
+                        "backup": None,
+                        "already_installed": False,
+                        "error": str(exc),
+                    }
+                )
+        self.events.put(("complete", outcomes))
 
-    def apply_nup_patch(self, archive: zipfile.ZipFile, target: dict) -> Path | None:
+    def apply_nup_patch(self, archive: FolderPackage, target: dict) -> Path | None:
         """Create a translated NUP copy, preserving every unrelated extent and package."""
         source_path = Path(target["path"])
         output_path = Path(target["output_path"])
@@ -893,9 +892,10 @@ class Installer:
             raise FileExistsError(f"O arquivo de saída já existe: {output_path}")
 
         layout = read_nup_layout(source_path)
-        self.events.put(("status", "NUP reconhecido. Preparando os quatro arquivos traduzidos…"))
+        self.events.put(("status", "NUP reconhecido. Preparando os arquivos traduzidos…"))
         current_target = inspect_nup(source_path, layout)
-        if (current_target["nup_package_index"] != target["nup_package_index"]
+        if (current_target["state"] != "original"
+                or current_target["nup_package_index"] != target["nup_package_index"]
                 or current_target["nup_file_indexes"] != target["nup_file_indexes"]):
             raise ValueError("O NUP mudou desde a verificação. Selecione-o novamente.")
 
@@ -1050,7 +1050,7 @@ class Installer:
                     pass
             shutil.rmtree(stage, ignore_errors=True)
 
-    def apply_layeredfs(self, archive: zipfile.ZipFile, target: dict) -> Path | None:
+    def apply_layeredfs(self, archive: FolderPackage, target: dict) -> Path | None:
         """Install translation files under user/load/<title-id>/romfs for an NSP."""
         version = target["version"]
         romfs = Path(target["romfs_path"])
@@ -1072,7 +1072,7 @@ class Installer:
             / "PokemonPokopiaPTBR"
             / "backups"
             / stamp
-            / f"2.0.1-layeredfs-{target_key}"
+            / f"3.0.0-layeredfs-{target_key}"
         )
         replaced: list[str] = []
         try:
@@ -1161,10 +1161,11 @@ class Installer:
                     return digest.digest()
                 digest.update(block)
 
-    def apply_patch(self, archive: zipfile.ZipFile, target: dict) -> Path | None:
+    def apply_patch(self, archive: FolderPackage, target: dict) -> Path | None:
         version = target["version"]
         romfs = Path(target["path"])
-        signature = VERSIONS[version]
+        if (inspect_romfs(romfs) or {}).get("state") != "original":
+            raise ValueError("Os arquivos mudaram desde a seleção. Selecione a pasta novamente.")
         member_names = {
             relative: f"{version}/romfs/{relative}" for relative in ROMFS_FILES
         }
@@ -1205,7 +1206,6 @@ class Installer:
         manifest = {
             "installer_version": APP_VERSION,
             "game_version": version,
-            "update_id": signature["update_id"],
             "romfs_path": str(romfs),
             "created_at": datetime.now().astimezone().isoformat(),
             "files": list(ROMFS_FILES),
@@ -1248,6 +1248,7 @@ class Installer:
                 if kind == "detected":
                     self.display_candidates(event[1])
                 elif kind == "detect_error":
+                    self.mod_button.configure(state="normal")
                     self.choose_button.configure(state="normal")
                     self.choose_package_button.configure(state="normal")
                     self.status_label.configure(text="Falha ao verificar a pasta.")
@@ -1277,6 +1278,7 @@ class Installer:
 
     def finish_install(self, outcomes: list[dict]) -> None:
         self.busy = False
+        self.mod_button.configure(state="normal")
         self.choose_button.configure(state="normal")
         self.choose_package_button.configure(state="normal")
         self.update_install_button()
@@ -1287,6 +1289,13 @@ class Installer:
         for result in outcomes:
             if result["error"]:
                 errors.append(f"{result['version']} — {result['path']}\n{result['error']}")
+            elif result["mode"] == "recompia":
+                status = "Mod já instalado" if result["already_installed"] else "Mod instalado"
+                lines.append(
+                    f"{status} em {Path(result['romfs_path']).parent}\n"
+                    "Confira se Pokopia PT-BR está ativo na aba Mods do Recompia. "
+                    "Use o idioma inglês no jogo. Para desativar, desmarque o mod."
+                )
             elif result["already_installed"]:
                 if result["mode"] == "nup":
                     lines.append("O NUP selecionado já contém esses arquivos traduzidos.")
@@ -1328,6 +1337,7 @@ class Installer:
 
     def finish_error(self, error: str) -> None:
         self.busy = False
+        self.mod_button.configure(state="normal")
         self.choose_button.configure(state="normal")
         self.choose_package_button.configure(state="normal")
         self.update_install_button()
@@ -1337,7 +1347,7 @@ class Installer:
             "Erro ao instalar",
             "O instalador não conseguiu preparar ou aplicar o pacote.\n\n"
             + error
-            + "\n\nConfira sua conexão e tente novamente.",
+            + "\n\nConfira os arquivos e tente novamente.",
             parent=self.root,
         )
 
@@ -1346,4 +1356,24 @@ class Installer:
 
 
 if __name__ == "__main__":
-    Installer().run()
+    if len(sys.argv) == 3 and sys.argv[1] == "--verify":
+        # Offline integrity check. Do not create backups or write to the game.
+        path = Path(sys.argv[2])
+        try:
+            target = inspect_nup(path) if path.is_file() else inspect_romfs(path)
+            if not target:
+                sys.exit(2)
+            if target["state"] == "original":
+                with prepare_package(target):
+                    pass
+        except Exception:
+            sys.exit(1)
+    elif len(sys.argv) == 3 and sys.argv[1] == "--recompia-mod":
+        try:
+            target = inspect_recompia(Path(sys.argv[2]))
+            with prepare_package(target) as archive:
+                install_recompia(archive, target)
+        except Exception:
+            sys.exit(1)
+    else:
+        Installer().run()

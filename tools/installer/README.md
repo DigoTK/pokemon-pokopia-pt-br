@@ -1,36 +1,25 @@
-# Instalador PT-BR
+# Instalador offline para Windows
 
-O instalador independente `Pokemon-Pokopia-PT-BR-Installer-v2.6.1.exe` aplica a tradução da versão 2.0.1. Ele não exige Python para ser executado.
-
-## Formatos aceitos
-
-- **Pasta do jogo/update ou `romfs`:** substitui os quatro arquivos traduzidos e guarda cópias dos arquivos atuais em `%LOCALAPPDATA%\PokemonPokopiaPTBR\backups`.
-- **Arquivo NUP:** localiza o update 655360 de Pokémon Pokopia dentro do contêiner e cria uma nova cópia traduzida, por padrão com o sufixo `-PTBR`. O NUP de origem é preservado. Os outros pacotes e dados do contêiner são mantidos.
-- **Arquivo NSP:** os arquivos NCA do NSP são criptografados, então o instalador não altera o NSP. Em vez disso, instala a tradução como mod LayeredFS em `user\load\0400A3A01EE4C000\romfs` no perfil do Eglantine selecionado. O NSP original fica intacto.
-
-### Como localizar a pasta do Eglantine para um NSP
-
-O instalador não altera o NSP, pois seus arquivos internos são criptografados. Ele instala a tradução como mod LayeredFS no perfil do Eglantine selecionado.
-
-1. Abra a mesma cópia do Eglantine que você usa para iniciar Pokémon Pokopia.
-2. No menu, clique em **File → Open Eglantine Folders → Mod Folder**. O Explorador abrirá a pasta `load` correta para esse perfil.
-3. Quando o instalador pedir uma pasta, selecione essa pasta `load`.
-4. Os arquivos serão instalados em `load\0400A3A01EE4C000\romfs`. Inicie o jogo usando essa mesma cópia/perfil do Eglantine.
-
-Para localizar manualmente, clique com o botão direito no atalho do Eglantine e escolha **Abrir local do arquivo**. Se houver uma pasta `user` ao lado de `eglantine.exe`, use `<pasta do Eglantine>\user\load`. Sem essa pasta portátil, o perfil costuma estar em `%APPDATA%\eden\load`; pressione **Win + R**, digite `%APPDATA%\eden\load` e pressione Enter.
-
-Se você mantém várias instalações do Eglantine, abra **Mod Folder** na instalação usada para jogar. Cada instalação pode usar um perfil diferente. A identificação interna de versão/título do NSP criptografado não é possível; use o NSP de Pokémon Pokopia 2.0.1.
-
-O instalador pode usar os arquivos de tradução incluídos na pasta/ZIP da release. Se o executável estiver sozinho, baixa como alternativa o pacote de tradução PT-BR v2.6.1.
-
-## Compilar no Windows
-
-Com Python 3.12 instalado, execute:
+Use Python 3.12 de 64 bits com Tk e uma pasta RomFS original do jogo 3.0.0. O script cria um ambiente de compilação em uma pasta temporária e instala as dependências. Execute na raiz do repositório.
 
 ```powershell
-.\tools\installer\build.ps1 -OutputDirectory C:\caminho\de\saida
+.\tools\installer\build.ps1 -Python "C:\Python312\python.exe" -RomFS "D:\Recompia\nup_dump\base\romfs" -OutputDirectory "D:\saida"
 ```
 
-O script prepara um ambiente temporário, instala PyInstaller e gera o executável independente `Pokemon-Pokopia-PT-BR-Installer-v2.6.1.exe`.
+O arquivo `3.0.0/pt-BR.json` associa cada chave `banco:linha:coluna` ao texto traduzido. O gerador confere os hashes de entrada, recompõe as tabelas, valida cada banco compactado e reaproveita 40 imagens do projeto anterior verificando seus identificadores e metadados. O arquivo intermediário local `ptbr.zip` guarda os dados alterados e o manifesto de integridade. O executável incorpora esse pacote. Não é preciso disponibilizar o RomFS nem o NUP.
 
-\n
+## Verificação sem instalação
+
+Use `--verify` seguido do caminho de um RomFS ou NUP. O executável retorna 0 se o pacote for compatível, 2 se a pasta não for reconhecida e 1 em caso de erro. A operação usa arquivos temporários e não grava na pasta do jogo.
+
+## Testes de integração
+
+Com o pacote intermediário gerado e a dependência `zstandard` instalada no ambiente de teste, execute sem a opção de otimização do Python.
+
+```powershell
+python tools/installer/test_300.py "D:\Recompia\nup_dump\base\romfs" "D:\Recompia\Rom\Pokopia.nup"
+```
+
+O segundo argumento é opcional. O teste de NUP requer espaço temporário para uma cópia integral do contêiner. Os testes verificam rejeição de versão antiga, backup, reversão após falha simulada, instalação em pasta, saída LayeredFS, leituras do catálogo e integridade da cópia NUP. Não abrem o jogo nem o emulador.
+
+O modo de linha de comando `--recompia-mod` recebe a pasta que contém `Recompia.exe`. Ele grava o mod localmente em `mods/pokopia_ptbr` sem abrir a interface. Uma pasta de destino conflitante interrompe a instalação. O teste de integração verifica esse modo, a reinstalação e a preservação dos originais.

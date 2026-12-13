@@ -1,0 +1,28 @@
+# Auditoria do catálogo 3.0.0
+
+## O que foi conferido
+
+A comparação usou o par ativo `LD_C0_R.BIN` e `LI_C0_R.IDX` do Recompia 3.0.0 e o [projeto na tag v2.6.1](https://github.com/LucianoNeo/pokemon-pokopia-pt-br/tree/v2.6.1). A versão nova tem 12.897 registros no índice. Foram examinados 303 bancos de localização na posição do inglês em grupos de nove idiomas e uma tabela antiga de introdução, com 43.897 campos não vazios. A correspondência levou em conta o conteúdo original das frases e a posição relativa, pois os índices mudaram.
+
+| Resultado | Campos |
+| --- | ---: |
+| Alterações recuperadas do catálogo anterior | 37.250 |
+| Campos traduzidos nesta beta sem correspondência direta | 3.365 |
+| Medidas adicionais com valores métricos do jogo | 14 |
+| **Total de alterações conferidas por releitura** | **40.629** |
+
+As alterações estão distribuídas em 286 bancos e incluem variantes, repetições e 794 campos de medidas ao todo. O número de alterações não representa frases inéditas nem uma porcentagem de cobertura.
+
+## O que ainda pode aparecer no idioma original
+
+Dos 3.723 campos que exigiram comparação adicional, 3.379 mudaram. Entre os 344 restantes há 119 campos em japonês que já estavam no banco de inglês, 90 vocalizações, 57 nomes de Pokémon, 66 comandos ou símbolos e 12 expressões mantidas para conferência. Entre essas expressões estão *Surf 2*, *Glide 2*, *Rollout 2*, *Magnet Rise 2*, *Breakdance* e *Dolloped-Up*. Alguns nomes próprios, golpes, efeitos sonoros e termos iguais nos dois idiomas também permanecem como estavam no catálogo anterior.
+
+A revisão priorizou trocas e presentes do Delibird, receitas, trenó, árvore, meias de Natal, enfeites, fogos de ano-novo, acessórios, fotografias, missões e menus. Os novos diálogos tiveram tradução automática local com [OPUS-MT inglês–português](https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-en-pt) e revisão parcial. Trechos ainda podem soar literais ou apresentar flexões, espaçamento e quebras de linha inadequados.
+
+## Integridade e limites
+
+- A reconstrução verificou os ponteiros e a descompactação dos bancos alterados. O teste de integração releu as 40.629 mudanças e comparou cada uma com o catálogo.
+- Foram reaproveitados 40 recursos gráficos traduzidos da versão anterior após comparação de identificadores e metadados. Uma imagem pode manter o crédito de revisão anterior.
+- O modo de mod gera uma pasta separada. Em ambiente de teste, a instalação preservou os hashes dos originais, reconheceu a reinstalação e recusou uma pasta conflitante.
+- Foram testados a restauração após falha simulada e o conteúdo dos arquivos gerados em pasta, na estrutura LayeredFS e em cópia de NUP. O teste da cópia verificou também os metadados e as entradas não alteradas.
+- A auditoria não incluiu OCR amplo de texturas ou vídeos, teste visual dentro do jogo, ativação no launcher nem partidas on-line. Não há garantia de ausência total de inglês.
